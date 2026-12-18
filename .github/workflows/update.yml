@@ -3,7 +3,12 @@ name: TipRanks scores gündəlik
 on:
   schedule:
     - cron: "41 5 * * *"   # hər gün 05:41 UTC = 09:41 Bakı
-  workflow_dispatch: {}     # Actions səhifəsindən əllə işə salmaq üçün
+  workflow_dispatch:        # Actions səhifəsindən və ya radardakı düymədən
+    inputs:
+      tickers:
+        description: "Vergüllə ayrılmış səhmlər (boş = gündəlik siyahı)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -13,7 +18,7 @@ concurrency: scores
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,3 +35,4 @@ jobs:
           PW_CHANNEL: chrome     # GitHub serverindəki əsl Google Chrome
           PW_HEADLESS: "0"       # pəncərəli rejim, virtual ekranda
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TICKERS_IN: ${{ inputs.tickers }}
