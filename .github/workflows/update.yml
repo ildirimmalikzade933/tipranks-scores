@@ -13,7 +13,7 @@ concurrency: scores
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +25,7 @@ jobs:
           which google-chrome && google-chrome --version
           which xvfb-run || (sudo apt-get update -q && sudo apt-get install -y -q xvfb)
       - name: Səhifələri oxu və scores.json-u yüklə
-        run: xvfb-run -a python scrape.py
+        run: xvfb-run -a python -u scrape.py
         env:
           PW_CHANNEL: chrome     # GitHub serverindəki əsl Google Chrome
           PW_HEADLESS: "0"       # pəncərəli rejim, virtual ekranda
