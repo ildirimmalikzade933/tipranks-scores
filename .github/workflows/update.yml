@@ -13,18 +13,20 @@ concurrency: scores
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install playwright==1.49.1 && playwright install --with-deps chromium
-      - run: python scrape.py
-      - name: Dəyişiklik varsa commit et
+      - name: Asılılıqlar
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scores.json
-          git diff --cached --quiet || git commit -m "scores.json $(TZ=Asia/Baku date +%F)"
-          git push
+          pip install --quiet playwright==1.49.1 tzdata
+          which google-chrome && google-chrome --version
+          which xvfb-run || (sudo apt-get update -q && sudo apt-get install -y -q xvfb)
+      - name: Səhifələri oxu və scores.json-u yüklə
+        run: xvfb-run -a python scrape.py
+        env:
+          PW_CHANNEL: chrome     # GitHub serverindəki əsl Google Chrome
+          PW_HEADLESS: "0"       # pəncərəli rejim, virtual ekranda
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
