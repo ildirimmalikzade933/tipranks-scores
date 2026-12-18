@@ -74,7 +74,11 @@ footer{margin-top:30px;padding:18px 0 40px;border-top:2px solid var(--line)}
 <ol><li><a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a> saytında pulsuz qeydiyyatdan keçin.</li><li>Oradakı API açarını kopyalayıb bura yapışdırın.</li></ol>
 <form class="bar" id="kf"><input id="key" type="password" autocomplete="off" aria-label="Finnhub API açarı" placeholder="Finnhub API açarı"><button>Yadda saxla</button></form>
 <form class="bar" id="uf" hidden><input id="ul" type="url" aria-label="GitHub app linki" placeholder="GitHub app linki: https://…github.io/…/" style="flex:1 1 260px"><button>Ballar üçün linki saxla</button></form>
-<p style="margin-top:8px">Açar yalnız bu brauzerdə qalır və yalnız Finnhub-a göndərilir. Seçilmişlər və qrafiklər açarsız da işləyir.</p></details>
+<p style="margin-top:8px">Açar yalnız bu brauzerdə qalır və yalnız Finnhub-a göndərilir. Seçilmişlər və qrafiklər açarsız da işləyir.</p>
+<p style="margin-top:14px"><b>GitHub tokeni</b>: «Balı və maliyyəni yenilə» düyməsi bütün siyahının TipRanks balını GitHub-da yeniləsin deyə.</p>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> səhifəsini açın.</li><li><b>Repository access</b>: «Only select repositories» → <b>tipranks-scores</b>. <b>Permissions</b> → <b>Actions</b>: «Read and write».</li><li><b>Generate token</b> basın, tokeni kopyalayıb bura yapışdırın.</li></ol>
+<form class="bar" id="gf"><input id="gt" type="password" autocomplete="off" aria-label="GitHub token" placeholder="GitHub token (github_pat_…)"><button>Yadda saxla</button></form>
+<p style="margin-top:8px">Token yalnız bu brauzerdə qalır və yalnız GitHub-a göndərilir. Ona yalnız bu repoda işi başlatmaq icazəsi verin.</p></details>
 </div></header>
 <main class="w">
 <div class="flt">
@@ -86,7 +90,7 @@ footer{margin-top:30px;padding:18px 0 40px;border-top:2px solid var(--line)}
 <h2>Səhmlər, TipRanks balına görə</h2><input id="q" type="search" placeholder="Siyahıda axtar: ad və ya qısa ad" aria-label="Siyahıda axtar" style="width:100%;margin-bottom:8px">
 <label class="ck"><input type="checkbox" id="of">Yalnız şərtlərimə uyğun olanları göstər</label><div id="yes"></div></div>
 <aside aria-label="Seçilmişlər"><h2>Seçilmişlər</h2><p id="as"></p><div id="sel"></div></aside></div>
-<footer class="sm"><p>TipRanks balı, analitik hədəfləri, nağd pul və borc TipRanks-dan götürülüb. GitHub-da izlənən səhmlər hər gün təxminən 09:41-də (Bakı) avtomatik yenilənir və səhifə açılanda özü yüklənir, qalanları «Balı və maliyyəni yenilə» ilə yenilənir. Balın tarixi qrafik pəncərəsində yazılır. Borca icarə öhdəlikləri də daxil ola bilər.</p>
+<footer class="sm"><p>TipRanks balı, analitik hədəfləri, nağd pul və borc TipRanks-dan götürülüb. «Balı və maliyyəni yenilə» köhnə balı olan səhmləri GitHub-a göndərir; bir dəfə yenilənən səhm sonra hər gün təxminən 09:41-də (Bakı) özü yenilənir və səhifə açılanda yüklənir. Balın tarixi qrafik pəncərəsində yazılır. Borca icarə öhdəlikləri də daxil ola bilər.</p>
 <p>Seçilmişlər və qrafiklər TradingView-dandır, 15 dəqiqəyə qədər gecikə bilər. Analitik hədəfi zəmanət deyil. Bu alət maliyyə məsləhəti vermir.</p></footer>
 </main>
 <dialog id="cdl" aria-labelledby="cn"><div class="bar"><h2 id="cn" style="margin:0 auto 0 0"></h2><button id="cs"></button><button id="cx">Bağla</button></div>
@@ -434,7 +438,7 @@ const draw=()=>{const a=document.activeElement,foc=a?.closest?.("main")&&["c","s
   const q=nk($("q").value),v=(onlyFit&&!q?r.filter(x=>!x.why.length||man.includes(x.k)):q?all.filter(x=>vis(x)||!ok(x.s)):r).filter(x=>!q||nk(x.k).includes(q)||nk(x.n||"").includes(q));$("yes").innerHTML=v.map(card).join("")||(q?"<p>Siyahıda belə səhm yoxdur. «Səhm əlavə et» ilə əlavə edin.</p>":"<p>Bu şərtlərə uyğun səhm yoxdur. Yuxarıdakı şərtlərdən birini yumşaldın.</p>");drawSide(all);if(cur)info();
   $("und").hidden=!hidden.length;$("und").textContent=`Silinənləri qaytar (${hidden.length})`;
   $("st").textContent=key?(last?`Kartlardakı qiymətlər son dəfə ${hm(last)} yenilənib`:"Canlı deyil: hər kartda qiymətin tarixi yazılıb"):"Canlı deyil: hər kartda qiymətin tarixi yazılıb";
-  $("ks").textContent=key?"Ayarlar: Finnhub açarı qoşulub":"Ayarlar: Finnhub açarını qoş (pulsuz, bir dəfə)";
+  $("ks").textContent=`Ayarlar: Finnhub açarı ${key?"qoşulub":"qoşulmayıb"} · GitHub tokeni ${gh?"qoşulub":"qoşulmayıb"}`;
   if(foc)[...document.querySelectorAll(`main [data-${foc}]`)].find(e=>e.dataset[foc]===fk)?.focus({preventScroll:true})};
 const calls=[];
 const get=async p=>{for(;;){const n=Date.now();while(calls.length&&n-calls[0]>=60e3)calls.shift();if(calls.length<50)break;await new Promise(r=>setTimeout(r,500))}calls.push(Date.now());
@@ -485,10 +489,34 @@ const apply=j=>{let n=0;
 // GitHub-da hər gün avtomatik yenilənən fayl (Pages yenidən qurulmasa belə təzədir)
 const RAW="https://raw.githubusercontent.com/ildirimmalikzade933/tipranks-scores/main/scores.json";
 const fetchJ=async u=>{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;return r.json()};
+// GitHub: düymə köhnə balı olan səhmləri GitHub-dakı işə göndərir, iş TipRanks-ı oxuyub scores.json-a yazır
+const REPO="ildirimmalikzade933/tipranks-scores",GH="https://api.github.com/repos/"+REPO+"/actions";
+let gh=load("gh","");
+$("gf").onsubmit=e=>{e.preventDefault();gh=$("gt").value.trim();$("gt").value="";save("gh",gh);$("kd").open=false;draw()};
+const ghH=()=>({Authorization:"Bearer "+gh,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+const stale=()=>{const t=iso(),w=rows().filter(x=>(vis(x)||sel.includes(x.k))&&(x.f||"")<t);
+  return [...new Set([...w.filter(x=>man.includes(x.k)||sel.includes(x.k)),...w.sort((a,b)=>(a.f||"").localeCompare(b.f||""))].map(x=>x.k))].slice(0,40)};
+async function dispatch(ks){const r=await fetch(GH+"/workflows/update.yml/dispatches",{method:"POST",headers:ghH(),body:JSON.stringify({ref:"main",inputs:{tickers:ks.join(",")}})});
+  if([401,403,404].includes(r.status))throw Error("GitHub tokeni qəbul etmədi: Ayarlarda tokeni yoxlayın (bu repo, Actions: Read and write).");
+  if(!r.ok)throw Error("GitHub cavab vermədi ("+r.status+").")}
+let pollT=0;
+const poll=(ks,start)=>{clearTimeout(pollT);pollT=setTimeout(async()=>{let j=null,run=null;try{j=await fetchJ(RAW)}catch{}
+  if(j&&j.stocks&&apply(j)){$("sel").replaceChildren();draw()}
+  try{const r=await fetch(GH+"/runs?event=workflow_dispatch&per_page=1",{headers:ghH(),cache:"no-store"});if(r.ok)run=(await r.json()).workflow_runs?.[0]}catch{}
+  const t=iso(),left=ks.filter(k=>!((j?.stocks?.[k]?.f||"")>=t)),okN=ks.length-left.length;
+  const ended=run&&run.status==="completed"&&Date.parse(run.created_at)>=start-120e3&&Date.now()-Date.parse(run.updated_at)>6*60e3;
+  if(!left.length){$("ms").textContent=`GitHub ${ks.length} səhmin balını yenilədi.`;return}
+  if(ended||Date.now()-start>130*60e3){$("ms").textContent=`GitHub ${okN} səhmin balını yenilədi`+(left.length?`, bu səhmlər oxunmadı: ${left.join(", ")}.`:".");return}
+  $("ms").textContent=`GitHub balları oxuyur: ${okN} / ${ks.length} hazırdır (hər səhm təxminən 20 saniyə). Səhifəni bağlaya bilərsiniz, ballar faylda qalacaq.`;poll(ks,start)},60e3)};
 async function scores(quiet){const us=[RAW,...(web?["scores.json"]:src?[src+"scores.json"]:[])];
   let j=null;for(const u of us){try{j=await fetchJ(u);if(j&&j.stocks)break}catch{}}
   if(!j||!j.stocks)return"Ballar yenilənmədi: scores.json faylı açılmadı.";
-  const n=apply(j);if(!n&&!quiet)setTimeout(ask,50);return n?`${n} səhmin balı yeniləndi.`:`Ballar: təzəsi hələ yoxdur, son oxunma ${day(lastF())}.`}
+  const n=apply(j),msg=n?`${n} səhmin balı yeniləndi.`:`Ballar: təzəsi hələ yoxdur, son oxunma ${day(lastF())}.`;
+  if(quiet)return msg;
+  if(!gh){if(!n)setTimeout(ask,50);return msg+" Bütün siyahının balını avtomatik yeniləmək üçün Ayarlarda GitHub tokenini qoşun."}
+  const ks=stale();if(!ks.length)return msg+" Siyahıdakı bütün ballar bu günündür.";
+  try{await dispatch(ks);poll(ks,Date.now());return msg+` GitHub ${ks.length} səhmin balını oxumağa başladı, təxminən ${Math.ceil(ks.length/3)+3} dəqiqə çəkəcək.`}
+  catch(e){return msg+" "+(e instanceof TypeError?"GitHub-a qoşulmaq olmadı.":e.message)}}
 // Finnhub göstəricilərindən hesablanır; köhnə rəqəmdən 2 dəfədən çox fərqlənirsə, qəbul edilmir
 const near=(a,b,c)=>!ok(b)||Math.abs(a-b)<=(c||0)*.02||(a<=b*2&&a>=b/2);
 async function finance(){if(!key)return"Bazar dəyəri, nağd pul və borc yenilənmədi: Finnhub açarı qoşulmayıb.";let n=0,m=0,i=0;const ks=rows().filter(x=>vis(x)||sel.includes(x.k));
@@ -500,8 +528,8 @@ async function finance(){if(!key)return"Bazar dəyəri, nağd pul və borc yenil
   save("fin",fin);return`Maliyyə: ${n} səhmdə bazar dəyəri, nağd pul və borc yeniləndi${m?`, ${m} səhmdə Finnhub rəqəmi olmadığı və ya çox fərqləndiyi üçün köhnə nağd pul və borc saxlanıldı`:""}.`}
 async function renew(){if(busy)return;busy=true;$("rs").disabled=$("ref").disabled=true;$("err").textContent="";$("ms").textContent="Yenilənir…";
   const a=await Promise.all([scores(),finance().catch(e=>{save("fin",fin);return"Maliyyə yenilənmədi: "+(e instanceof TypeError?"Finnhub-a qoşulmaq olmadı.":e.message)})]);
-  busy=false;$("rs").disabled=$("ref").disabled=false;$("cd").textContent="";onlyFit=$("of").checked=true;save("fit",true);draw();const fit=rows().filter(x=>vis(x)&&!x.why.length).length;$("ms").textContent=`Siyahıda indi şərtlərinizə uyğun ${fit} səhm və özünüz əlavə etdikləriniz görünür. `+a.join(" ");if(!key)$("kd").open=true}
-$("rs").onclick=()=>{renew();if(!web&&!src)ask()};
+  busy=false;$("rs").disabled=$("ref").disabled=false;$("cd").textContent="";onlyFit=$("of").checked=true;save("fit",true);draw();const fit=rows().filter(x=>vis(x)&&!x.why.length).length;$("ms").textContent=`Siyahıda indi şərtlərinizə uyğun ${fit} səhm və özünüz əlavə etdikləriniz görünür. `+a.join(" ");if(!key||!gh)$("kd").open=true}
+$("rs").onclick=()=>{renew();if(!web&&!src&&!gh)ask()};
 // Təzə bal: Claude-a hazır tapşırıq və gələn faylın oxunması
 const LIM=18,week=()=>iso(new Date(Date.now()-7*864e5));
 const ask=()=>{const all=rows(),old=all.filter(x=>vis(x)&&ok(x.s)).sort((a,b)=>(a.f||"").localeCompare(b.f||"")),un=all.filter(x=>!ok(x.s)).sort((a,b)=>man.includes(b.k)-man.includes(a.k)||(b.cap||0)-(a.cap||0));

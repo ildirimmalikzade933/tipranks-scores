@@ -125,12 +125,17 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
     today = datetime.datetime.now(TZ).date()
     old = json.loads(OUT.read_text(encoding="utf-8"))["stocks"] if OUT.exists() else {}
-    stocks, failed = {}, []
+    # Radardan gələn siyahı (düymə ilə) və ya gündəlik: əsas siyahı + faylda olan bütün səhmlər
+    req = [t.strip().upper() for t in os.environ.get("TICKERS_IN", "").split(",")]
+    req = [t for t in dict.fromkeys(req) if re.fullmatch(r"[A-Z][A-Z.\-]{0,9}", t)]
+    tickers = req[:60] if req else list(dict.fromkeys(TICKERS + list(old)))
+    print(f"Oxunacaq {len(tickers)} səhm: {', '.join(tickers)}", flush=True)
+    stocks, failed = dict(old), []
     channel = os.environ.get("PW_CHANNEL", "chrome") or None   # "chrome" = kompüterdəki Google Chrome
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=channel, headless=os.environ.get("PW_HEADLESS", "1") != "0",
                                      args=["--disable-blink-features=AutomationControlled"])
-        for n, tk in enumerate(TICKERS):
+        for n, tk in enumerate(tickers):
             # Hər səhm üçün təmiz sessiya (cookie yoxdur) və səhifələr arasında fasilə
             if n:
                 time.sleep(random.uniform(8, 15))
@@ -163,11 +168,9 @@ def main():
             else:
                 failed.append(tk)
                 print(f"FAIL {tk}: {probs}", flush=True)
-                if tk in old:
-                    stocks[tk] = old[tk]   # köhnə qeyd öz köhnə "f" tarixi ilə
         browser.close()
 
-    if len(failed) == len(TICKERS):
+    if len(failed) == len(tickers):
         sys.exit("Heç bir səhifə oxunmadı. scores.json dəyişdirilmədi.")
     text = '{"stocks":{\n' + ",\n".join(
         json.dumps(k) + ":" + json.dumps(v, separators=(",", ":"), ensure_ascii=False)
