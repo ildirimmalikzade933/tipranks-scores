@@ -6,8 +6,10 @@ həmin səhmin köhnə qeydi öz köhnə "f" tarixi ilə qalır.
 import base64
 import json
 import os
+import random
 import re
 import sys
+import time
 import datetime
 from decimal import Decimal as D
 from pathlib import Path
@@ -128,9 +130,12 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=channel, headless=os.environ.get("PW_HEADLESS", "1") != "0",
                                      args=["--disable-blink-features=AutomationControlled"])
-        page = browser.new_context(viewport={"width": 1536, "height": 900},
-                                   locale="en-US").new_page()
         for n, tk in enumerate(TICKERS):
+            # Hər səhm üçün təmiz sessiya (cookie yoxdur) və səhifələr arasında fasilə
+            if n:
+                time.sleep(random.uniform(8, 15))
+            ctx = browser.new_context(viewport={"width": 1536, "height": 900}, locale="en-US")
+            page = ctx.new_page()
             # İlk 3 səhm tam alınmayıbsa, sayt bloklayır: vaxt itirmə
             if n == 3 and len(failed) == 3:
                 sys.exit("İlk 3 səhifə oxunmadı (sayt bloklayır). scores.json dəyişdirilmədi.")
@@ -151,12 +156,13 @@ def main():
                         title = "?"
                     probs = [f"{type(e).__name__} (səhifə başlığı: {title!r})"]
                 page.wait_for_timeout(4000)
+            ctx.close()
             if rec is not None and not probs:
                 stocks[tk] = rec
-                print(f"OK   {tk}: {rec}")
+                print(f"OK   {tk}: {rec}", flush=True)
             else:
                 failed.append(tk)
-                print(f"FAIL {tk}: {probs}")
+                print(f"FAIL {tk}: {probs}", flush=True)
                 if tk in old:
                     stocks[tk] = old[tk]   # köhnə qeyd öz köhnə "f" tarixi ilə
         browser.close()
