@@ -3,12 +3,15 @@
 Səhifədə olmayan rəqəm yazılmır (açar çıxarılır). Səhifə tam oxunmazsa,
 həmin səhmin köhnə qeydi öz köhnə "f" tarixi ilə qalır.
 """
+import base64
 import json
+import os
 import re
 import sys
 import datetime
 from decimal import Decimal as D
 from pathlib import Path
+from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 TICKERS = ["LTRX", "ONON", "ABNB", "MEDP", "MNST", "EW", "SBUX", "GLXY", "FTNT",
@@ -92,49 +95,81 @@ def parse(text, today):
     return {k: r[k] for k in order if k in r}, problems
 
 
+def push_to_github(text, today):
+    """Faylı GitHub API ilə repoya yazır (git lazım deyil). Yalnız Actions içində işləyir."""
+    tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not tok or not repo:
+        print("GITHUB_TOKEN yoxdur: fayl yalnız lokal yazıldı.")
+        return
+    branch = os.environ.get("GITHUB_REF_NAME", "main")
+    url = f"https://api.github.com/repos/{repo}/contents/scores.json"
+    h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json",
+         "User-Agent": "tipranks-scores"}
+    with urlopen(Request(f"{url}?ref={branch}", headers=h), timeout=30) as r:
+        cur = json.load(r)
+    if base64.b64decode(cur["content"]).decode("utf-8") == text:
+        print("scores.json dəyişməyib, commit edilmədi.")
+        return
+    body = json.dumps({"message": f"scores.json {today.isoformat()}",
+                       "content": base64.b64encode(text.encode("utf-8")).decode(),
+                       "sha": cur["sha"], "branch": branch}).encode()
+    with urlopen(Request(url, data=body, headers=h, method="PUT"), timeout=30) as r:
+        print("Commit edildi:", json.load(r)["commit"]["sha"][:7])
+
+
 def main():
     from playwright.sync_api import sync_playwright
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
     today = datetime.datetime.now(TZ).date()
-    old = json.loads(OUT.read_text())["stocks"] if OUT.exists() else {}
+    old = json.loads(OUT.read_text(encoding="utf-8"))["stocks"] if OUT.exists() else {}
     stocks, failed = {}, []
+    channel = os.environ.get("PW_CHANNEL", "chrome") or None   # "chrome" = kompüterdəki Google Chrome
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        page = browser.new_context(
-            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"),
-            viewport={"width": 1536, "height": 900}, locale="en-US",
-        ).new_page()
-        for tk in TICKERS:
+        browser = pw.chromium.launch(channel=channel, headless=os.environ.get("PW_HEADLESS", "1") != "0",
+                                     args=["--disable-blink-features=AutomationControlled"])
+        page = browser.new_context(viewport={"width": 1536, "height": 900},
+                                   locale="en-US").new_page()
+        for n, tk in enumerate(TICKERS):
+            # İlk 3 səhm tam alınmayıbsa, sayt bloklayır: vaxt itirmə
+            if n == 3 and len(failed) == 3:
+                sys.exit("İlk 3 səhifə oxunmadı (sayt bloklayır). scores.json dəyişdirilmədi.")
             rec, probs = None, ["açılmadı"]
-            for attempt in range(3):
+            for attempt in range(2):
                 try:
                     page.goto(f"https://www.tipranks.com/stocks/{tk.lower()}",
-                              wait_until="domcontentloaded", timeout=60000)
-                    page.wait_for_selector("text=Average Price Target", timeout=30000)
+                              wait_until="domcontentloaded", timeout=45000)
+                    page.wait_for_selector("text=Average Price Target", timeout=25000)
                     page.wait_for_timeout(3000)
                     rec, probs = parse(page.inner_text("body"), today)
                     if not probs:
                         break
                 except Exception as e:
-                    probs = [type(e).__name__]
-                page.wait_for_timeout(5000)
+                    try:
+                        title = page.title()
+                    except Exception:
+                        title = "?"
+                    probs = [f"{type(e).__name__} (səhifə başlığı: {title!r})"]
+                page.wait_for_timeout(4000)
             if rec is not None and not probs:
                 stocks[tk] = rec
                 print(f"OK   {tk}: {rec}")
             else:
                 failed.append(tk)
-                print(f"FAIL {tk}: {probs}", file=sys.stderr)
+                print(f"FAIL {tk}: {probs}")
                 if tk in old:
                     stocks[tk] = old[tk]   # köhnə qeyd öz köhnə "f" tarixi ilə
         browser.close()
 
     if len(failed) == len(TICKERS):
-        sys.exit("Heç bir səhifə oxunmadı (sayt bloklaya bilər). scores.json dəyişdirilmədi.")
-    OUT.write_text('{"stocks":{\n' + ",\n".join(
+        sys.exit("Heç bir səhifə oxunmadı. scores.json dəyişdirilmədi.")
+    text = '{"stocks":{\n' + ",\n".join(
         json.dumps(k) + ":" + json.dumps(v, separators=(",", ":"), ensure_ascii=False)
-        for k, v in stocks.items()) + "\n}}\n")
+        for k, v in stocks.items()) + "\n}}\n"
+    OUT.write_text(text, encoding="utf-8", newline="\n")
     if failed:
         print("::warning::Oxunmayan səhmlər: " + ", ".join(failed))
+    push_to_github(text, today)
 
 
 if __name__ == "__main__":
