@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Səhm radarı</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#efeaff;--ink:#1d1340;--mut:#5c5380;--line:#ddd5f7;--vio:#5b2be0;--deep:#2a1370;--sun:#ffcf33;--up:#0a7d3c;--upb:#d8f7e2;--dn:#c8232c;--dnb:#ffe0df}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:1360px;margin:auto;padding:0 20px}
+header{background:var(--deep);color:#fff;padding:26px 0}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 6px;font-weight:800}
+h2{font-size:24px;margin:28px 0 4px;line-height:1.2}h2+p{margin:0 0 14px;color:var(--mut)}
+p{margin:0 0 10px;max-width:72ch}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;padding:6px 14px}
+button{cursor:pointer;font-weight:600;color:var(--deep)}button:hover{border-color:var(--vio)}
+button.p{background:var(--vio);border-color:var(--vio);color:#fff}button.y{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+:focus-visible{outline:3px solid #ff5da2;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header .bar{margin-top:14px}
+.mk{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:5px 14px;font-weight:600;background:#fff;color:var(--ink)}
+.mk::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
+#err{color:var(--sun);font-weight:600;margin-top:10px}#err:empty,#ms:empty{display:none}#ms{margin-top:10px}
+.key{margin-top:14px;background:#43259c;border-radius:12px;padding:10px 16px}.key a{color:var(--sun)}
+summary{cursor:pointer;font-weight:600;min-height:28px}.key ol{margin:8px 0;padding-left:22px}
+.flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:#fff;border-radius:16px;padding:16px 18px;margin-top:20px}
+label{display:grid;gap:4px;font-size:15px;font-weight:600}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start}
+.card{content-visibility:auto;contain-intrinsic-size:auto 440px;background:#fff;border-radius:18px;margin-bottom:16px;overflow:hidden;cursor:pointer;border:2px solid transparent}.card:hover{border-color:var(--vio)}
+.s7{--s:#f5d03b;--i:#1d1340}.s8{--s:#b7da3f;--i:#1d1340}.s9{--s:#57bf50;--i:#08210c}.s10{--s:#0c7a36;--i:#fff}
+.hd{display:flex;align-items:center;gap:16px;padding:14px 18px;background:color-mix(in srgb,var(--s) 22%,#fff)}
+.sc{flex:none;width:62px;height:62px;border-radius:16px;background:var(--s);color:var(--i);display:grid;place-content:center;text-align:center;font-size:28px;font-weight:800;line-height:1}
+.sc small{font-size:12px;font-weight:600;margin-top:3px}
+.nm{flex:1}.tk{font-size:24px;font-weight:800;line-height:1.1;border:0;background:none;padding:0;min-height:0;color:var(--ink);text-align:left}
+.sm{font-size:14px;color:var(--mut)}
+.pill{flex:none;border-radius:14px;padding:8px 14px;text-align:center;font-size:13px;line-height:1.25}.pill b{display:block;font-size:26px;line-height:1.1}
+.pill.up{background:var(--upb);color:var(--up)}.pill.dn{background:var(--dnb);color:var(--dn)}
+.bd{padding:16px 18px 18px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.t{border-radius:12px;padding:9px 12px;background:#f7f4ff}.t span{display:block;font-size:13px;color:var(--mut)}.t b{font-size:19px;line-height:1.25;display:block}.t em{font-style:normal;font-size:14px;font-weight:600}
+.t.n{background:var(--deep);color:#fff}.t.n span{color:#d8cdfb}
+em.up{color:var(--up)}em.dn{color:var(--dn)}.t.n em.up{color:#8af0ae}.t.n em.dn{color:#ffb3ae}
+.rg{margin:16px 0 14px}.rg i{display:block;position:relative;height:12px;border-radius:9px;margin:6px 0;background:linear-gradient(90deg,#57bf50,#ffcf33,#f0524f)}
+.rg u{position:absolute;top:-5px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:6px solid var(--deep)}
+.ro{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px}
+.s6{--s:#f2a65a;--i:#1d1340}.s0{--s:#cfc8e6;--i:#1d1340}.why{background:#fff3cd;border-radius:10px;padding:8px 12px;margin:0 0 12px;max-width:none}.why.fit{background:var(--upb);color:var(--up)}
+.act{margin-top:14px}.act .del{margin-left:auto;color:var(--dn)}
+aside{position:sticky;top:12px;background:var(--vio);color:#fff;border-radius:18px;padding:14px 12px;margin-top:28px;max-height:calc(100vh - 24px);overflow:auto}
+aside h2{margin:0 4px 4px;font-size:20px}aside>p{margin:0 4px 10px;color:#ece5ff;font-size:15px}
+.li{background:#fff;color:var(--ink);border-radius:10px;margin-bottom:6px;padding:6px 8px 5px;border-left:6px solid var(--s)}
+.li .ro{flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:8px}.li .sc{width:26px;height:26px;border-radius:7px;font-size:15px}
+.li button{min-height:28px;border:0;background:none;padding:0 4px}.li .tk{font-size:16px}.li .x{margin-left:auto;color:var(--mut);font-size:14px}
+.li .nn{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr{height:23px;overflow:hidden}.fr iframe{width:1700px;height:200px;border:0;display:block;transform:scale(.5) translate(-18px,-103px);transform-origin:0 0;pointer-events:none}
+.lb{position:relative;height:18px;margin-top:5px;font-size:12px;line-height:18px;font-weight:600}.lb span{position:absolute;white-space:nowrap}.l1{left:1px;color:var(--mut)}.l2{color:#b35600}
+dialog{border:0;border-radius:20px;background:#fff;color:var(--ink);padding:20px;width:min(1080px,95vw);max-height:94vh;overflow:auto}dialog::backdrop{background:#1d1340b8}
+#dlg,#sdl{width:min(600px,94vw)}.st{padding-left:22px;margin:0 0 12px}.st li{margin-bottom:18px}.st .bar{margin-top:10px}.btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:10px;background:var(--vio);color:#fff;font-weight:600;text-decoration:none}
+.tabs{margin:14px 0 10px}.tabs button[aria-pressed=true],#exb button[aria-pressed=true]{background:var(--vio);border-color:var(--vio);color:#fff}
+#cf{height:min(52vh,480px);background:#f7f4ff;border-radius:12px;overflow:hidden}#cf iframe{width:100%;height:100%;border:0;display:block}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 18px}
+footer{margin-top:30px;padding:18px 0 40px;border-top:2px solid var(--line)}
+@media(max-width:1060px){.lay{grid-template-columns:minmax(0,1fr)}aside{order:-1;position:static;max-height:none}#sel#sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px}.li{margin:0}}
+@media(max-width:620px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.hd{flex-wrap:wrap;gap:12px}.pill{width:100%;display:flex;justify-content:space-between;align-items:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lay h2{margin-bottom:14px}aside h2{margin-bottom:6px!important}.ck{display:flex;align-items:center;gap:10px;margin:0 0 14px;min-height:36px;width:fit-content;cursor:pointer}.ck input{width:22px;height:22px;min-height:0;accent-color:var(--vio)}
+#sel{display:flex;flex-direction:column}#dm{color:var(--dn);font-weight:600;margin:10px 0 0}#dm:empty{display:none}#nm{width:100%}
+</style></head><body>
+<header><div class="w">
+<h1>Səhm radarı</h1><p id="sum"></p>
+<div class="bar"><span class="mk" id="mk"></span><span id="st"></span></div>
+<div class="bar"><button class="y" id="ref">Qiymətləri yenilə</button><button class="y" id="rs">Balı və maliyyəni yenilə</button><button id="add">Səhm əlavə et</button><button id="und" hidden></button><span id="cd"></span></div>
+<p id="err" role="alert"></p><p id="ms" role="status"></p>
+<details class="key" id="kd"><summary id="ks"></summary>
+<ol><li><a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a> saytında pulsuz qeydiyyatdan keçin.</li><li>Oradakı API açarını kopyalayıb bura yapışdırın.</li></ol>
+<form class="bar" id="kf"><input id="key" type="password" autocomplete="off" aria-label="Finnhub API açarı" placeholder="Finnhub API açarı"><button>Yadda saxla</button></form>
+<form class="bar" id="uf" hidden><input id="ul" type="url" aria-label="GitHub app linki" placeholder="GitHub app linki: https://…github.io/…/" style="flex:1 1 260px"><button>Ballar üçün linki saxla</button></form>
+<p style="margin-top:8px">Açar yalnız bu brauzerdə qalır və yalnız Finnhub-a göndərilir. Seçilmişlər və qrafiklər açarsız da işləyir.</p></details>
+</div></header>
+<main class="w">
+<div class="flt">
+<label>TipRanks balı<select id="fs"><option value="7">7 və yuxarı</option><option value="8">8 və yuxarı</option><option value="9">9 və yuxarı</option><option value="10">Yalnız 10</option></select></label>
+<label>Borc və nağd pul<select id="fd"><option value="net">Nağd pulu borcundan çoxdur</option><option value="cap">Bazar dəyəri nağd pulundan çoxdur</option><option value="any">Fərqi yoxdur</option></select></label>
+<label>Gözlənilən artım (12 ay)<select id="fu"><option value="-999">Fərqi yoxdur</option><option value="10">Ən azı 10%</option><option value="15">Ən azı 15%</option><option value="25">Ən azı 25%</option><option value="50">Ən azı 50%</option></select></label>
+</div>
+<div class="lay"><div>
+<h2>Səhmlər, TipRanks balına görə</h2><input id="q" type="search" placeholder="Siyahıda axtar: ad və ya qısa ad" aria-label="Siyahıda axtar" style="width:100%;margin-bottom:8px">
+<label class="ck"><input type="checkbox" id="of">Yalnız şərtlərimə uyğun olanları göstər</label><div id="yes"></div></div>
+<aside aria-label="Seçilmişlər"><h2>Seçilmişlər</h2><p id="as"></p><div id="sel"></div></aside></div>
+<footer class="sm"><p>TipRanks balı, analitik hədəfləri, nağd pul və borc TipRanks-dan götürülüb. GitHub-da izlənən səhmlər hər gün təxminən 09:41-də (Bakı) avtomatik yenilənir və səhifə açılanda özü yüklənir, qalanları «Balı və maliyyəni yenilə» ilə yenilənir. Balın tarixi qrafik pəncərəsində yazılır. Borca icarə öhdəlikləri də daxil ola bilər.</p>
+<p>Seçilmişlər və qrafiklər TradingView-dandır, 15 dəqiqəyə qədər gecikə bilər. Analitik hədəfi zəmanət deyil. Bu alət maliyyə məsləhəti vermir.</p></footer>
+</main>
+<dialog id="cdl" aria-labelledby="cn"><div class="bar"><h2 id="cn" style="margin:0 auto 0 0"></h2><button id="cs"></button><button id="cx">Bağla</button></div>
+<div class="bar tabs" id="tabs" role="group" aria-label="Qrafikin dövrü"><button data-r="1d|1">Son 1 gün</button><button data-r="1w|15">Son 1 həftə</button><button data-r="6m|1D">Son 6 ay</button><button data-r="12m|1D">Son 1 il</button></div>
+<div id="cf"></div>
+<div class="bar" id="exb" style="margin:10px 0 0" hidden><span class="sm">Qrafik boşdursa, başqa birjanı seçin:</span><button data-x="NASDAQ">NASDAQ</button><button data-x="NYSE">NYSE</button><button data-x="AMEX">AMEX</button></div><div id="ci" style="margin-top:14px"></div></dialog>
+<dialog id="sdl" aria-labelledby="sh"><h2 id="sh" style="margin-top:0">Təzə balları gətir</h2>
+<ol class="st"><li><b>Claude-da açın və göndərin.</b> Tapşırıq hazır yazılıb, Claude balları oxuyub <b>scores.json</b> faylı verəcək.<div class="bar"><a class="btn" id="go" target="_blank" rel="noopener">Claude-da aç</a><button id="cp">Tapşırığı kopyala</button></div></li>
+<li><b>Gələn faylı burada seçin.</b> Ballar dərhal yenilənəcək.<div class="bar"><input id="sf" type="file" accept=".json,application/json" aria-label="scores.json faylını seçin"></div></li></ol>
+<p id="fm" role="alert" style="color:var(--dn);font-weight:600"></p><p class="sm">Bu dəfə yoxlanacaq: <span id="pl"></span>. Növbəti dəfə sıradakı səhmlər gələcək.</p><textarea id="pt" readonly hidden aria-label="Tapşırıq" style="width:100%;height:120px"></textarea><button id="sx">Bağla</button></dialog>
+<dialog id="dlg"><form method="dialog" id="df"><h2 style="margin-top:0">Yeni səhm</h2><label>Səhmin adı<input id="nm" list="nl" autocomplete="off" placeholder="Məsələn: Tesla"></label><datalist id="nl"></datalist><p id="dm" role="alert"></p><div class="bar" style="margin-top:16px"><button class="p" value="ok">Əlavə et</button><button value="x" formnovalidate>Ləğv et</button></div></form></dialog>
+<script>{
+// s=TipRanks balı, t/tl/th=orta/ən aşağı/ən yuxarı hədəf, cash/debt/cap milyard, d=qiymət tarixi, f=TipRanks oxunma tarixi
+const P=a=>({k:a[0],n:a[1],p:a[2],lo:a[3],hi:a[4],s:a[5],t:a[6],tl:a[7],th:a[8],cash:a[9],debt:a[10],d:a[11],f:a[12],cur:a[13],cap:a[14],ex:a[15]});
+const DATA=[
+["FSLR", "First Solar", 140.54, 136.71, 320.95, 8, 241.09, 161, 307, 1.62, 0.32497, "2026-12-16", "2026-12-07", "USD", 15.11, "NASDAQ"],
+["DECK", "Deckers Outdoor", 73.81, 72.88, 122.29, 8, 95.65, 70, 137, 1.21, 0.53952, "2026-12-16", "2026-12-17", "USD", 9.85, "NYSE"],
+["NOW", "ServiceNow", 75.91, 74.24, 161.93, 7, 157.58, 70, 266, 4.61, 8.41, "2026-12-16", "2026-12-17", "USD", 78.79, "NYSE"],
+["XYZ", "Block", 72.76, 48.21, 89.4, 10, 103.04, 82, 125, 8.24, 7.54, "2026-12-16", "2026-12-14", "USD", 43.99, "NYSE"],
+["ANET", "Arista Networks", 204.11, 115.42, 217.41, 9, 252.4, 225, 291, 14.36, 0, "2026-12-16", "2026-12-16", "USD", 257.87, "NYSE"],
+["META", "Meta Platforms", 677.91, 520.26, 779.82, 9, 847.97, 580, 1000, 82.45, 112.09, "2026-12-16", "2026-12-17", "USD", 1730, "NASDAQ"],
+["MEDP", "Medpace", 623.64, 373, 693.97, 7, 670.22, 560, 730, 0.70532, 0.14604, "2026-12-16", "2026-12-01", "USD", 17.44, "NASDAQ"],
+["DUOL", "Duolingo", 164.4, 87.89, 208.85, 8, 157.87, 108, 210, 1.37, 0.08422, "2026-12-16", "2026-12-15", "USD", 7.76, "NASDAQ"],
+["FTNT", "Fortinet", 174.13, 73.55, 197.13, 10, 156.45, 110, 240, 4.8, 0.4971, "2026-12-16", "2026-12-07", "USD", 127.94, "NASDAQ"],
+["TSM", "TSMC", 333.4, 275.08, 487.47, 9, 550, 440, 670, 4020, 1070, "2026-12-16", "2026-12-17", "TWD", 1580, "NYSE"],
+["ONON", "On Holding", 28.56, 26.37, 51.08, 10, 43.96, 20, 65, 1.34, 0.7326, "2026-12-16", "2026-11-29", "CHF", 9.55, "NYSE"],
+["ASML", "ASML", 1329.46, 1010.01, 1999.96, 7, 2487.35, 2100, 2720, 12.74, 1.96, "2026-12-16", "2026-12-16", "EUR", 499.43, "NASDAQ"],
+["MSFT", "Microsoft", 422.29, 349.2, 559.15, 7, 632.89, 440, 750, 64.64, 133.93, "2026-12-16", "2026-12-15", "USD", 3140, "NASDAQ"],
+["AMZN", "Amazon", 250.29, 196, 287.2, 10, 325.68, 230, 390, 114.23, 271.95, "2026-12-16", "2026-12-16", "USD", 2710, "NASDAQ"],
+["MA", "Mastercard", 642.64, 464.52, 682.16, 10, 730.63, 535, 800, 10.46, 23.94, "2026-12-16", "2026-12-10", "USD", 559.85, "NYSE"],
+["ABNB", "Airbnb", 182.21, 115.53, 197.87, 9, 207.45, 164, 245, 12.59, 2.41, "2026-12-16", "2026-12-01", "USD", 108.73, "NASDAQ"],
+["MNST", "Monster Beverage", 43.94, 35.43, 50.17, 9, 50.47, 42, 55, 3.7, 0, "2026-12-16", "2026-12-04", "USD", 86.01, "NASDAQ"],
+["DXCM", "DexCom", 77.87, 56.72, 92.59, 9, 97.16, 78, 110, 1.82, 1.39, "2026-12-16", "2026-12-13", "USD", 29.04, "NASDAQ"],
+["EW", "Edwards Lifesciences", 106.69, 74.66, 108, 9, 115.6, 97, 125, 4.64, 0.7045, "2026-12-16", "2026-12-04", "USD", 61.35, "NYSE"],
+["PINS", "Pinterest", 19.02, 13.84, 27.96, 9, 24.63, 20, 33, 1.47, 1.2, "2026-12-16", "2026-12-07", "USD", 10.91, "NYSE"],
+["CRWD", "CrowdStrike", 235.13, 85.68, 286.99, 8, 269.88, 174, 350, 5.37, 0.82356, "2026-12-16", "2026-12-15", "USD", 242.32, "NASDAQ"],
+["TTD", "The Trade Desk", 14.31, 11.62, 40.9, 7, 15.59, 8, 19, 1.65, 0.58129, "2026-12-16", "2026-12-09", "USD", 6.77, "NASDAQ"],
+["CRCL", "Circle", 40.71, 43.11, 140, 7, 96.74, 34, 243, 1.7, 0.01722, "2026-12-16", "2026-12-13", "USD", 10.4453, "NYSE"],
+["V", "Visa", 417.06, 293.89, 442.23, 8, 455.64, 350.0, 500.0, 14.08, 22.07, "2026-12-15", "2026-12-17", "USD", 794.31, ""],
+["PLTR", "Palantir", 175.89, 106.37, 212.94, 8, 229.09, 80.0, 274.0, 10.56, 0.22527, "2026-12-14", "2026-12-16", "USD", 433.3, ""],
+["AMD", "AMD", 415.79, 188.22, 658.52, 8, 661.25, 540.0, 1250.0, 15.78, 8.92, "2026-12-15", "2026-12-16", "USD", 669.98, ""],
+["AVGO", "Broadcom", 349.95, 278.0, 495.0, 9, 487.89, 350.0, 690.0, 28.62, 57.22, "2026-12-15", "2026-12-16", "USD", 1660.0, ""],
+["LLY", "Eli Lilly", 1347.48, 850.51, 1475.25, 10, 1593.55, 1100.0, 1790.0, 4.88, 49.5, "2026-12-15", "2026-12-16", "USD", 1280.0, ""],
+["COST", "Costco", 1048.88, 844.06, 1123.67, 8, 1143.32, 781.0, 1310.0, 23.2, 8.5, "2026-12-11", "2026-12-14", "USD", 465.49, ""],
+["WMT", "Walmart", 122.6, 102.15, 135.16, 8, 140.48, 130.0, 160.0, 13.43, 81.15, "2026-12-14", "2026-12-15", "USD", 983.24, ""],
+["DIS", "Disney", 126.24, 92.19, 134.39, 9, 141.81, 123.0, 195.0, 6.68, 47.32, "2026-12-16", "2026-12-17", "USD", 225.82, ""],
+["INTC", "Intel", 51.32, 34.95, 142.35, 7, 86.1, 60.0, 140.0, 54.01, 50.13, "2026-12-15", "2026-12-17", "USD", 275.64, ""],
+["ORCL", "Oracle", 98.6, 92.27, 250.25, 9, 219.26, 110.0, 400.0, 37.08, 155.93, "2026-12-14", "2026-12-15", "USD", 302.22, ""],
+["KO", "Coca-Cola", 93.43, 67.27, 100.56, 7, 100.82, 88.0, 112.0, 16.59, 41.62, "2026-12-14", "2026-12-16", "USD", 405.15, ""],
+["SHOP", "Shopify", 146.2, 94.0, 180.88, 10, 180.22, 145.0, 220.0, 4.7, 0.1868, "2026-12-10", "2026-12-11", "USD", 196.72, ""],
+["COIN", "Coinbase", 90.3, 88.85, 263.07, 7, 176.31, 85.0, 330.0, 8.82, 6.89, "2026-12-15", "2026-12-16", "USD", 25.07, ""],
+["AAPL", "Apple", 327.68, 243.42, 360.83, 5, 344.29, 250.0, 425.0, 56.72, 80.11, "2026-12-15", "2026-12-17", "USD", 4830.0, ""],
+["TSLA", "Tesla", 349.17, 297.38, 498.83, 6, 411.55, 24.86, 550.0, 45.45, 16.45, "2026-12-11", "2026-12-13", "USD", 1380.0, ""],
+["NFLX", "Netflix", 58.57, 56.56, 108.95, 6, 83.23, 57.0, 125.0, 8.22, 15.13, "2026-12-15", "2026-12-16", "USD", 243.96, ""],
+["UBER", "Uber", 60.23, 59.79, 88.24, 4, 93.26, 46.0, 119.0, 10.07, 17.74, "2026-12-14", "2026-12-16", "USD", 123.27, ""],
+["PYPL", "PayPal", 55.49, 38.46, 62.82, 5, 57.83, 45.0, 70.0, 10.28, 13.47, "2026-12-11", "2026-12-14", "USD", 46.09, ""],
+["JPM", "JPMorgan Chase", 302.9, 279.1, 366.5, 6, 375.88, 312.0, 425.0, 2700.0, 1230.0, "2026-12-11", "2026-12-13", "USD", 805.13, ""],
+["NKE", "Nike", 34.09, 31.97, 69.14, 5, 36.41, 19.0, 62.0, 8.37, 11.07, "2026-12-10", "2026-12-11", "USD", 52.36, ""],
+["NVDA", "Nvidia", 119.22, 119.11, 243.37, 6, 220.56, 130.0, 350.0, 97.73, 38.15, "2026-12-15", "2026-12-16", "USD", 2970.0, ""],
+["ISRG", "Intuitive Surgical", 410.35, 328.57, 603.88, 6, 509.32, 400.0, 685.0, 4.04, 0.0, "2026-12-14", "2026-12-15", "USD", 139.58, ""],
+["VEEV", "Veeva Systems", 264.62, 148.05, 325.99, 6, 328.63, 260.0, 400.0, 7.73, 0.14797, "2026-12-11", "2026-12-14", "USD", 43.34, ""],
+["MNDY", "monday.com", 68.31, 57.5, 163.56, 6, 96.0, 84.0, 127.0, 1.1, 0.19296, "2026-12-08", "2026-12-10", "USD", 2.89, ""],
+["CPRT", "Copart", 28.61, 25.72, 41.79, 4, 36.29, 23.0, 45.0, 2.25, 0.13488, "2026-12-07", "2026-12-08", "USD", 26.29, ""],
+["EPAM", "EPAM Systems", 147.91, 73.06, 222.53, 4, 177.31, 135.0, 234.0, 0.96517, 0.14633, "2026-12-15", "2026-12-17", "USD", 7.77, ""],
+["GOOGL", "Alphabet (Google)", 266.59, 262.07, 408.61, 6, 396.49, 300.0, 490.0, 265.1, 141.92, "2026-12-14", "2026-12-15", "USD", null, ""],
+["REGN", "Regeneron", 1018.84, 591.52, 1022.69, 6, 977.08, 770.0, 1180.0, 9.3, 2.71, "2026-12-04", "2026-12-07", "USD", null, ""],
+["ADBE", "Adobe", 198.12, 190.12, 359.67, 3, 221.54, 180.0, 281.0, 5.95, 6.54, "2026-12-15", "2026-12-17", "USD", null, ""],
+["PDD", "PDD Holdings (Temu)", 87.46, 71.94, 125.36, 6, 113.31, 89.0, 152.0, 537.53, 4.78, "2026-12-10", "2026-12-12", "CNY", 126.85, ""],
+["LULU", "Lululemon", 93.58, 90.38, 225.98, null, 89.35, 60.0, 115.0, 1.16, 2.18, "2026-12-14", "2026-12-15", "USD", 10.82, ""],
+["WULF", "TeraWulf", 10.06, 8.26, 29.84, 3, 22.88, 14.0, 47.0, 0.00103, 5.26, "2026-12-16", "2026-12-17", "USD", 4.7733, "NASDAQ"],
+["GLXY", "Galaxy Digital", 9.02, 10.31, 36.1, 7, 33.05, 20.5, 50.0, 4.49, 6.96, "2026-12-16", "2026-12-06", "USD", 3.9528, "NASDAQ"],
+["INIO", "INNIO", 13.89, 11.17, 42.95, 9, 25.75, 16.0, 42.0, 1.2, 2.71, "2026-12-16", "2026-12-16", "USD", 10.5351, ""],
+["LTRX", "Lantronix", 3.75, 3.39, 8.75, 8, 10.25, 9.5, 11.0, 0.05146, 0.01277, "2026-12-16", "2026-11-24", "USD", 0.1552, "NASDAQ"],
+["MP", "MP Materials", 32.52, 31.9, 76.8, 9, 60.33, 48.0, 70.0, 1.34, 0.93625, "2026-12-16", "2026-12-14", "USD", 5.7969, "NYSE"],
+["USAR", "USA Rare Earth", 4.46, 6.01, 32.8, 7, 19.84, 10.0, 30.0, 1.09, 0.30891, "2026-12-16", "2026-12-14", "USD", 1.6708, "NASDAQ"],
+["XE", "X-Energy", 8.3, 6.91, 37.1, 9, 22.14, 9.0, 42.0, 1.56, 0.02676, "2026-12-16", "2026-12-14", "USD", 3.3755, ""],
+["MU", "Micron", 743.26, 221.69, 1255.0, 8, 1429.46, 760.0, 3000.0, 43.43, 5.18, "2026-12-15", "2026-12-17", "USD", 947.44, "NASDAQ"],
+["SPCX", "SpaceX", 147.21, 104.83, 225.64, 8, 265.57, 100.0, 800.0, 89.86, 38.84, "2026-12-16", "2026-12-16", "USD", 1972.6633, ""],
+["SBUX", "Starbucks", 110.01, 81.97, 112.12, 8, 116.81, 103.0, 141.0, 3.86, 22.41, "2026-12-02", "2026-12-04", "USD", 124.81, "NASDAQ"],
+["HOOD", "Robinhood", 74.35, 61.26, 137.46, 9, 120.0, 70.0, 170.0, 15.73, 22.14, "2026-12-09", "2026-12-11", "USD", 62.48, "NASDAQ"],
+["BABA", "Alibaba", 85.35, 80.96, 181.1, 8, 167.38, 96.0, 207.0, 467.83, 267.19, "2026-12-14", "2026-12-15", "CNY", 214.53, "NYSE"],
+["MCD", "McDonald's", 287.52, 229.2, 341.75, 7, 298.91, 230.0, 360.0, 1.25, 54.53, "2026-12-14", "2026-12-15", "USD", 200.29, "NYSE"],
+// TipRanks balı hələ oxunmayanlar: qiymət və bazar dəyəri
+["ANT", "Anthropic", 121.64, null, null, null, null, null, null, null, null, "2026-12-11", "", "USD", 1660, ""],
+["BRK.B", "Berkshire Hathaway", 564.85, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 1200.0, ""],
+["XOM", "ExxonMobil", 160.59, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 655.08, ""],
+["JNJ", "Johnson & Johnson", 259.46, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 624.6, ""],
+["ABBV", "AbbVie", 292.38, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 516.82, ""],
+["CSCO", "Cisco", 116.58, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 459.61, ""],
+["CVX", "Chevron", 210.2, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 410.15, ""],
+["PG", "Procter & Gamble", 174.15, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 403.64, ""],
+["PANW", "Palo Alto Networks", 442.68, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 363.44, ""],
+["GE", "GE Aerospace", 337.09, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 348.33, ""],
+["HD", "Home Depot", 346.19, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 345.45, ""],
+["MRK", "Merck", 139.67, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 344.32, ""],
+["BAC", "Bank of America", 45.74, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 315.62, ""],
+["UNH", "UnitedHealth", 349.62, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 313.27, ""],
+["AZN", "AstraZeneca", 186.08, null, null, null, null, null, null, null, null, "2026-12-11", "", "USD", 288.62, ""],
+["PM", "Philip Morris", 183.41, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 285.87, ""],
+["RTX", "RTX", 205.43, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 277.22, ""],
+["IBM", "IBM", 276.7, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 261.51, ""],
+["MS", "Morgan Stanley", 164.4, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 256.96, ""],
+["AMGN", "Amgen", 471.25, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 254.9, ""],
+["TMO", "Thermo Fisher", 676.29, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 250.58, ""],
+["TXN", "Texas Instruments", 271.48, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 248.07, ""],
+["CAT", "Caterpillar", 532.75, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 243.57, ""],
+["AMAT", "Applied Materials", 303.19, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 240.61, ""],
+["GS", "Goldman Sachs", 801.83, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 240.57, ""],
+["LIN", "Linde", 511.15, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 234.66, ""],
+["WFC", "Wells Fargo", 77.24, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 231.86, ""],
+["SAP", "SAP", 197.45, null, null, null, null, null, null, null, null, "2026-12-11", "", "USD", 227.89, ""],
+["LRCX", "Lam Research", 180.75, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 225.79, ""],
+["GILD", "Gilead", 169.61, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 210.37, ""],
+["DELL", "Dell", 334.18, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 208.37, ""],
+["AXP", "American Express", 304.11, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 203.92, ""],
+["VZ", "Verizon", 47.94, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 198.67, ""],
+["WELL", "Welltower", 252.78, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 185.44, ""],
+["PEP", "PepsiCo", 133.92, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 184.6, ""],
+["GEV", "GE Vernova", 699.85, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 184.25, ""],
+["APH", "Amphenol", 73.91, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 182.5, ""],
+["C", "Citigroup", 110.17, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 182.35, ""],
+["NVO", "Novo Nordisk", 41.34, null, null, null, null, null, null, null, null, "2026-12-11", "", "USD", 182.05, ""],
+["KLAC", "KLA", 137.78, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 179.52, ""],
+["BLK", "BlackRock", 1106.51, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 179.29, ""],
+["ABT", "Abbott", 103.05, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 178.48, ""],
+["NEE", "NextEra Energy", 82.74, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 173.52, ""],
+["DE", "John Deere", 640.63, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 172.73, ""],
+["TMUS", "T-Mobile", 161.37, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 170.93, ""],
+["UNP", "Union Pacific", 286.24, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 170.1, ""],
+["QCOM", "Qualcomm", 154.07, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 164.85, ""],
+["PFE", "Pfizer", 28.18, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 160.59, ""],
+["SCHW", "Charles Schwab", 92.86, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 160.28, ""],
+["ADI", "Analog Devices", 331.8, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 160.15, ""],
+["COP", "ConocoPhillips", 135.43, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 160.12, ""],
+["DHR", "Danaher", 223.22, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 157.04, ""],
+["T", "AT&T", 22.35, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 150.56, ""],
+["TJX", "TJX Companies", 133.6, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 146.18, ""],
+["APP", "AppLovin", 438.91, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 145.42, ""],
+["LMT", "Lockheed Martin", 623.67, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 144.07, ""],
+["ACN", "Accenture", 239.51, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 141.49, ""],
+["BX", "Blackstone", 113.51, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 141.14, ""],
+["CB", "Chubb", 367.11, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 140.27, ""],
+["SPGI", "S&P Global", 464.61, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 134.69, ""],
+["CRM", "Salesforce", 167.81, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 133.58, ""],
+["VRTX", "Vertex", 526.51, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 133.49, ""],
+["PGR", "Progressive", 227.78, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 131.97, ""],
+["MRVL", "Marvell", 148.64, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 130.54, ""],
+["LOW", "Lowe's", 230.1, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 129.1, ""],
+["MO", "Altria", 77.55, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 129.0, ""],
+["BA", "Boeing", 158.64, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 125.71, ""],
+["ETN", "Eaton", 323.35, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 125.62, ""],
+["BMY", "Bristol-Myers Squibb", 61.42, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 125.55, ""],
+["ADP", "ADP", 315.61, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 124.59, ""],
+["MCK", "McKesson", 1074.0, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 124.0, ""],
+["PLD", "Prologis", 125.34, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 121.57, ""],
+["PH", "Parker-Hannifin", 931.18, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 117.42, ""],
+["STX", "Seagate", 509.75, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 117.02, ""],
+["CME", "CME Group", 321.8, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 115.18, ""],
+["BKNG", "Booking", 152.62, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 113.5, ""],
+["SO", "Southern Company", 94.12, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 113.35, ""],
+["SYK", "Stryker", 296.06, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 112.71, ""],
+["WDC", "Western Digital", 299.47, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 112.1, ""],
+["NEM", "Newmont", 108.19, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 111.67, ""],
+["MDT", "Medtronic", 90.39, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 110.85, ""],
+["MAR", "Marriott", 421.63, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 108.57, ""],
+["CVS", "CVS Health", 82.45, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 105.49, ""],
+["COF", "Capital One", 169.94, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 102.22, ""],
+["GD", "General Dynamics", 377.72, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 101.92, ""],
+["ICE", "Intercontinental Exchange", 181.42, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 101.39, ""],
+["DUK", "Duke Energy", 129.46, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 100.94, ""],
+["MRSH", "Marsh & McLennan", 208.85, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 99.31, ""],
+["HCA", "HCA Healthcare", 474.68, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 99.16, ""],
+["SNDK", "Sandisk", 86.97, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 99.0, ""],
+["EQIX", "Equinix", 989.73, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 97.97, ""],
+["MPC", "Marathon Petroleum", 357.54, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 97.35, ""],
+["WM", "Waste Management", 242.98, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 96.62, ""],
+["MRNA", "Moderna", 238.01, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 96.3, ""],
+["MMM", "3M", 186.32, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 96.28, ""],
+["VLO", "Valero", 344.05, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 95.95, ""],
+["PSX", "Phillips 66", 244.91, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 95.53, ""],
+["BNY", "Bank of New York Mellon", 140.68, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 94.66, ""],
+["CMCSA", "Comcast", 26.38, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 93.68, ""],
+["UPS", "UPS", 109.47, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 93.21, ""],
+["PWR", "Quanta Services", 604.07, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 91.02, ""],
+["MSI", "Motorola Solutions", 544.84, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 90.08, ""],
+["HWM", "Howmet Aerospace", 226.0, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 89.87, ""],
+["WMB", "Williams Companies", 71.62, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 89.54, ""],
+["CSX", "CSX", 48.59, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 89.5, ""],
+["CTAS", "Cintas", 221.67, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 88.02, ""],
+["RCL", "Royal Caribbean", 328.31, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 87.81, ""],
+["AMT", "American Tower", 189.14, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 87.72, ""],
+["GLW", "Corning", 100.96, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 86.97, ""],
+["TT", "Trane Technologies", 396.63, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 86.82, ""],
+["SPG", "Simon Property", 228.7, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 86.5, ""],
+["EMR", "Emerson Electric", 154.88, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 84.96, ""],
+["SNPS", "Synopsys", 444.73, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 84.73, ""],
+["ECL", "Ecolab", 302.0, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 84.7, ""],
+["USB", "U.S. Bancorp", 53.8, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 83.83, ""],
+["SHW", "Sherwin-Williams", 347.0, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 83.34, ""],
+["MDLZ", "Mondelez", 65.67, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 83.13, ""],
+["CVNA", "Carvana", 74.15, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 82.74, ""],
+["MCO", "Moody's", 478.53, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 82.51, ""],
+["CEG", "Constellation Energy", 234.28, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 82.37, ""],
+["NOC", "Northrop Grumman", 577.92, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 82.1, ""],
+["ELV", "Elevance Health", 379.48, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 81.99, ""],
+["CDNS", "Cadence Design", 298.63, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 81.94, ""],
+["HLT", "Hilton", 366.69, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 81.59, ""],
+["JCI", "Johnson Controls", 134.97, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 81.01, ""],
+["TRV", "Travelers", 393.37, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 80.62, ""],
+["PNC", "PNC Financial", 202.58, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 80.38, ""],
+["KKR", "KKR", 89.37, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 79.73, ""],
+["ITW", "Illinois Tool Works", 277.28, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 78.8, ""],
+["CL", "Colgate-Palmolive", 97.65, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 77.62, ""],
+["EOG", "EOG Resources", 148.32, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 76.9, ""],
+["RSG", "Republic Services", 247.0, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 75.25, ""],
+["TGT", "Target", 166.11, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 75.2, ""],
+["FCX", "Freeport-McMoRan", 51.37, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 73.71, ""],
+["ORLY", "O'Reilly Automotive", 91.24, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 73.18, ""],
+["HON", "Honeywell", 229.91, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 72.96, ""],
+["NSC", "Norfolk Southern", 323.31, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 72.62, ""],
+["INTU", "Intuit", 274.73, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 72.38, ""],
+["DASH", "DoorDash", 165.54, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 72.17, ""],
+["KMI", "Kinder Morgan", 32.17, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 71.67, ""],
+["AJG", "Arthur J. Gallagher", 277.96, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 71.27, ""],
+["FDX", "FedEx", 301.53, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 70.62, ""],
+["CI", "Cigna", 265.0, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 69.83, ""],
+["TDG", "TransDigm", 1271.33, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 69.4, ""],
+["SLB", "SLB", 46.77, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 69.03, ""],
+["GM", "General Motors", 81.75, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 68.96, ""],
+["AON", "Aon", 321.1, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 68.12, ""],
+["AEP", "American Electric Power", 124.78, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 67.95, ""],
+["COR", "Cencora", 356.53, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 67.88, ""],
+["APO", "Apollo Global", 114.5, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 67.6, ""],
+["GWW", "Grainger", 1428.63, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 66.88, ""],
+["APD", "Air Products", 299.23, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 66.64, ""],
+["VRT", "Vertiv", 171.59, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 66.07, ""],
+["TRGP", "Targa Resources", 307.53, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 65.95, ""],
+["URI", "United Rentals", 1063.43, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 65.84, ""],
+["ALL", "Allstate", 260.98, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 64.58, ""],
+["KMB", "Kimberly-Clark", 104.77, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 64.29, ""],
+["NXPI", "NXP Semiconductors", 254.87, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 64.24, ""],
+["MPWR", "Monolithic Power", 1308.0, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 63.79, ""],
+["DDOG", "Datadog", 176.54, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 63.74, ""],
+["NDAQ", "Nasdaq", 113.53, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 63.0, ""],
+["DLR", "Digital Realty", 163.58, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 62.97, ""],
+["BSX", "Boston Scientific", 43.08, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 62.44, ""],
+["CAH", "Cardinal Health", 266.7, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 61.64, ""],
+["CRH", "CRH", 91.09, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 60.6, ""],
+["ROST", "Ross Stores", 190.39, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 60.55, ""],
+["FAST", "Fastenal", 51.91, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 59.56, ""],
+["HPE", "Hewlett Packard Enterprise", 44.34, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 58.35, ""],
+["CMI", "Cummins", 423.45, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 58.05, ""],
+["MET", "MetLife", 92.37, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 58.05, ""],
+["OKE", "ONEOK", 91.89, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 57.93, ""],
+["D", "Dominion Energy", 65.85, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 57.92, ""],
+["TEL", "TE Connectivity", 201.89, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 57.88, ""],
+["NUE", "Nucor", 254.55, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 57.26, ""],
+["PCAR", "PACCAR", 107.5, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 56.6, ""],
+["O", "Realty Income", 58.92, null, null, null, null, null, null, null, null, "2026-12-10", "", "USD", 56.19, ""]
+].map(P);
+const SEED=DATA,KNOWN=[];
+const NAMES="SBUX Starbucks,MCD McDonald's,PEP PepsiCo,PG Procter & Gamble,JNJ Johnson & Johnson,PFE Pfizer,MRK Merck,ABBV AbbVie,UNH UnitedHealth,HD Home Depot,LOW Lowe's,TGT Target,BA Boeing,GE GE Aerospace,CAT Caterpillar,LMT Lockheed Martin,XOM Exxon Mobil,CVX Chevron,BAC Bank of America,WFC Wells Fargo,C Citigroup,GS Goldman Sachs,MS Morgan Stanley,AXP American Express,BRK.B Berkshire Hathaway,BLK BlackRock,SPOT Spotify,SNAP Snap,RBLX Roblox,HOOD Robinhood,SOFI SoFi,MSTR Strategy (MicroStrategy),QCOM Qualcomm,TXN Texas Instruments,MU Micron,AMAT Applied Materials,LRCX Lam Research,KLAC KLA,ARM Arm Holdings,SMCI Super Micro Computer,DELL Dell,HPQ HP,IBM IBM,CSCO Cisco,CRM Salesforce,INTU Intuit,SNOW Snowflake,DDOG Datadog,NET Cloudflare,PANW Palo Alto Networks,ZS Zscaler,ZM Zoom,DOCU DocuSign,TEAM Atlassian,MDB MongoDB,BABA Alibaba,JD JD.com,BIDU Baidu,NIO NIO,SONY Sony,TM Toyota,F Ford,GM General Motors,RIVN Rivian,LCID Lucid,DAL Delta Air Lines,UAL United Airlines,AAL American Airlines,BKNG Booking,EXPE Expedia,MAR Marriott,CMG Chipotle,T AT&T,VZ Verizon,TMUS T-Mobile,CMCSA Comcast,WBD Warner Bros. Discovery,EBAY eBay,ETSY Etsy,MELI MercadoLibre,SE Sea Limited,NVO Novo Nordisk,AZN AstraZeneca,MRNA Moderna,GILD Gilead,AMGN Amgen,TMO Thermo Fisher,ABT Abbott,MDT Medtronic,SCHW Charles Schwab,MMM 3M,HON Honeywell,UPS UPS,FDX FedEx,WDC Western Digital,APP AppLovin,DASH DoorDash,LYFT Lyft,CVNA Carvana,BROS Dutch Bros,AXON Axon".split(",").map(t=>{const i=t.indexOf(" ");return{k:t.slice(0,i),n:t.slice(i+1)}});
+const $=i=>document.getElementById(i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("radar."+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem("radar."+k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const ok=x=>typeof x==="number"&&isFinite(x);
+const num=(x,d=2)=>{if(!ok(x))return"—";const [i,f]=x.toFixed(d).split(".");return i.replace(/\B(?=(\d{3})+$)/g," ")+(f?"."+f:"")};
+const bn=(x,c="USD")=>{const u=c==="USD"?"$":c;return !ok(x)?"Məlum deyil":x===0?"Yoxdur":x>=1000?num(x/1000)+" trln "+u:x<1?num(x*1000,0)+" mln "+u:num(x,x>=100?0:2)+" mlrd "+u};
+const pc=(v,d=0)=>ok(v)?(v>0?"+":"")+num(v,d)+"%":"—",ud=v=>!ok(v)||v===0?"":v>0?"up":"dn";
+const z=n=>String(n).padStart(2,0),day=s=>s?s.split("-").reverse().join("."):"—";
+const hm=t=>{const d=new Date(t);return `${z(d.getDate())}.${z(d.getMonth()+1)} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const iso=(d=new Date)=>`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+let edits=load("edits",{}),mine=load("mine",[]),hidden=load("hidden",[]),live=load("live",{}),key=load("key",""),last=load("last",0),sel=load("sel",["TSM","ONON","FSLR","DECK"]),busy=false;
+const F={fs:"7",fd:"net",fu:"15"},old=load("flt",{});
+for(const i in F){if([...$(i).options].some(o=>o.value===old[i]))F[i]=old[i];$(i).value=F[i];$(i).onchange=()=>{F[i]=$(i).value;save("flt",F);draw()}}
+let man=load("man",mine.map(m=>m.k));
+// Siyahıda görünənlər: balı 7+ olanlar, əl ilə əlavə edilənlər; balı bilinməyənlər yalnız axtarışda çıxır
+const vis=x=>man.includes(x.k)||(ok(x.s)?x.s>=7:false);
+let onlyFit=load("fit",false);$("of").checked=onlyFit;$("of").onchange=()=>{onlyFit=$("of").checked;save("fit",onlyFit);draw()};
+// Təxmini məzənnə: yalnız bazar dəyəri ilə nağd pulu müqayisə etmək üçün
+const FX={USD:1,TWD:.031,CNY:.14,CHF:1.25,EUR:1.17};
+// fresh: scores.json-dan gələn ballar; fin: Finnhub-dan gələn maliyyə rəqəmləri
+let fresh=load("fresh",{}),fin=load("fin",{});
+const base=()=>[...SEED.map(r=>{const n=fresh[r.k];return n&&(!r.f||n.f>=r.f)?{...r,...n}:r}),...Object.entries(fresh).filter(([k])=>!SEED.some(r=>r.k===k)).map(([k,n])=>({cur:"USD",ex:"",...n,k}))];
+const rows=()=>[...base(),...mine.filter(m=>!fresh[m.k]).filter(m=>!SEED.some(r=>r.k===m.k)).map(m=>{const n=KNOWN.find(r=>r.k===m.k);return n?{...n,ex:m.ex||n.ex}:m})].filter(r=>!hidden.includes(r.k)).map(r=>{
+  const e=edits[r.k],x={...r,...(e&&(!r.f||e.f>=r.f)?e:{})},l=live[r.k],g=fin[r.k],p0=x.p;
+  if(l){if(ok(l.p)&&(!x.d||l.at>=Date.parse(x.d))){x.p=l.p;x.at=l.at;x.dp=l.dp}if(ok(l.lo))x.lo=l.lo;if(ok(l.hi))x.hi=l.hi}
+  if(ok(x.cap)&&ok(p0)&&p0>0)x.cap*=x.p/p0;
+  if(g&&(!x.f||g.d>=x.f)){if(ok(g.cap))x.cap=g.cap;if(ok(g.cash)&&ok(g.debt)){x.cash=g.cash;x.debt=g.debt;x.fd=g.d}}
+  if(ok(x.p)){if(ok(x.lo))x.lo=Math.min(x.lo,x.p);if(ok(x.hi))x.hi=Math.max(x.hi,x.p)}
+  x.up=ok(x.p)&&ok(x.t)?(x.t/x.p-1)*100:null;
+  x.pos=ok(x.p)&&ok(x.lo)&&x.hi>x.lo?(x.p-x.lo)/(x.hi-x.lo)*100:null;
+  const w=x.why=[];
+  if(!ok(x.s))w.push("TipRanks balı məlum deyil");else if(x.s<+F.fs)w.push(`balı ${F.fs}-dən aşağıdır`);
+  if(F.fd==="net"){if(!ok(x.cash)||!ok(x.debt))w.push("borc məlumatı yoxdur");else if(x.cash<=x.debt)w.push("borcu nağd pulundan çoxdur")}
+  if(F.fd==="cap"){if(!ok(x.cash)||!ok(x.cap))w.push("nağd pul məlumatı yoxdur");else if(x.cap<=x.cash*(FX[x.cur]||1))w.push("bazar dəyəri nağd pulundan azdır")}
+  if(F.fu!=="-999"){if(!ok(x.up))w.push("hədəf qiyməti yoxdur");else if(Math.round(x.up)<+F.fu)w.push(x.up<0?"analitiklər qiymətin düşəcəyini gözləyir":`gözlənilən artım ${F.fu}%-dən azdır`)}
+  return x}).sort((a,b)=>(b.s??0)-(a.s??0)||!!a.why.length-!!b.why.length||(b.up??-999)-(a.up??-999));
+const cls=x=>"s"+(ok(x.s)?Math.max(6,Math.floor(x.s)):0);
+const nk=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+const tile=(l,v,e="",c="")=>`<div class="t ${c}"><span>${l}</span><b>${v}</b>${e}</div>`;
+const rel=(t,p)=>ok(t)&&ok(p)?`<em class="${ud(t-p)}">${pc((t/p-1)*100)}</em>`:"";
+const body=x=>!ok(x.t)?`${ok(x.p)||ok(x.cap)?`<div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))">${tile(x.at?"Qiymət, "+hm(x.at):"Qiymət, "+day(x.d),num(x.p)+" $",ok(x.dp)&&x.at?`<em class="${ud(x.dp)}">${x.dp>0?"▲":x.dp<0?"▼":""} gün ərzində ${pc(x.dp,2)}</em>`:"","n")}${tile("Şirkətin bazar dəyəri",bn(x.cap))}</div>`:""}<p class="sm" style="margin:10px 0 0">TipRanks balı və analitik hədəfləri hələ əlavə olunmayıb. Son qiymət və bazar bağlanandan sonrakı dəyişiklik «Seçilmişlər»də, tarixçə qrafikdədir.</p>`:`<div class="g4">${tile(x.at?"Qiymət, "+hm(x.at):"Bağlanış, "+day(x.d),num(x.p)+" $",ok(x.dp)&&x.at?`<em class="${ud(x.dp)}">${x.dp>0?"▲":x.dp<0?"▼":""} gün ərzində ${pc(x.dp,2)}</em>`:"","n")}${tile("Ən ehtiyatlı hədəf",num(x.tl)+" $",rel(x.tl,x.p))}${tile("Orta hədəf",num(x.t)+" $",rel(x.t,x.p))}${tile("Ən nikbin hədəf",num(x.th)+" $",rel(x.th,x.p))}</div>
+  ${ok(x.pos)?`<div class="rg"><div class="ro sm"><span>Son 1 ildə ən ucuz: <b>${num(x.lo)} $</b></span><span>Ən baha: <b>${num(x.hi)} $</b></span></div><i><u style="left:${Math.min(98,Math.max(2,x.pos))}%"></u></i><div class="sm">İndi ən ucuz qiymətindən ${num((x.p/x.lo-1)*100,0)}% yuxarı, ən baha qiymətindən ${num((1-x.p/x.hi)*100,0)}% aşağıdır.</div></div>`:`<div style="height:12px"></div>`}
+  <div class="g4" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tile("Şirkətin bazar dəyəri",bn(x.cap))}${tile("Nağd pulu",bn(x.cash,x.cur))}${tile("Borcu",bn(x.debt,x.cur))}</div>`;
+const score=x=>`<div class="sc">${ok(x.s)?x.s:"?"}</div>`;
+const card=x=>`<article class="card ${cls(x)}" data-k="${esc(x.k)}"><div class="hd"><div class="sc">${ok(x.s)?x.s+"<small>10-dan</small>":"?<small>bal yox</small>"}</div><div class="nm"><button class="tk" data-c="${esc(x.k)}">${esc(x.k)}</button><div class="sm">${esc(x.n)}</div></div>
+  ${ok(x.up)?`<div class="pill ${ud(x.up)}">${x.up<0?"Gözlənilən azalma":"Gözlənilən artım"}<b>${pc(x.up)}</b>12 ay ərzində</div>`:""}</div>
+  <div class="bd">${!ok(x.s)?"":x.why.length?`<p class="why"><b>Şərtlərinizə uyğun deyil:</b> ${esc(x.why.join(", "))}.</p>`:`<p class="why fit"><b>✓ Bütün şərtlərinizə uyğundur</b></p>`}${body(x)}
+  <div class="bar act"><button class="p" data-c="${esc(x.k)}" tabindex="-1">Qrafikə bax</button><button data-s="${esc(x.k)}" aria-pressed="${sel.includes(x.k)}">${sel.includes(x.k)?"✓ Seçilib":"Seçilmişlərə əlavə et"}</button><button class="del" data-h="${esc(x.k)}">Sil</button></div></div></article>`;
+// TradingView
+const TV="https://www.tradingview-widget.com/embed-widget/",exo=load("exo",{}),exOf=x=>exo[x.k]||x.ex||"",sym=x=>(exOf(x)?exOf(x)+":":"")+x.k.replace("-",".");
+const frame=(u,t)=>{const f=document.createElement("iframe");f.src=u;f.title=t;f.loading="lazy";return f};
+let phase="";
+const drawSide=all=>{const r=all.filter(x=>sel.includes(x.k)),box=$("sel");
+  for(const e of [...box.children])if(!r.some(x=>x.k===e.dataset.l))e.remove();
+  for(const x of r)if(![...box.children].some(e=>e.dataset.l===x.k)){const e=document.createElement("div");e.className="li "+cls(x);e.dataset.l=x.k;
+    e.innerHTML=`<div class="ro">${score(x)}<button class="tk" data-c="${esc(x.k)}" title="Qrafikə bax">${esc(x.k)}</button><span class="nn">${esc(x.n)}</span><button class="x" data-s="${esc(x.k)}" aria-label="${esc(x.k)} seçilmişlərdən çıxar">✕</button></div><div class="lb"><span class="l1"></span><span class="l2" style="left:${x.p>=1000?186:x.p>=100?167:x.p<10?142:153}px"></span></div><div class="fr"></div>`;
+    e.lastChild.append(frame(`${TV}symbol-info/?locale=tr&symbol=${encodeURIComponent(sym(x))}#${encodeURIComponent('{"colorTheme":"light"}')}`,x.k+" canlı qiymət"));box.append(e);labels()}
+  for(const e of box.children)e.style.order=r.findIndex(x=>x.k===e.dataset.l);
+  $("as").textContent=r.length?"":"Hələ səhm seçməmisiniz. Kartda «Seçilmişlərə əlavə et» düyməsini basın.";$("as").hidden=!!r.length};
+let cur=null,range="1d|1";
+const chart=()=>{const x=rows().find(r=>r.k===cur);if(!x)return $("cdl").close();
+  $("exb").hidden=!!x.ex;for(const b of $("exb").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.x===exOf(x));
+  for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.r===range);
+  $("cf").replaceChildren(frame(`${TV}symbol-overview/?locale=tr#${encodeURIComponent(JSON.stringify({symbols:[[sym(x)+"|1D"]],chartOnly:false,width:"100%",height:"100%",colorTheme:"light",autosize:true,chartType:"area",dateRanges:[range]}))}`,x.k+" qrafiki"));info()};
+$("exb").onclick=e=>{const v=e.target.dataset.x;if(!v||!cur)return;exo[cur]=v;save("exo",exo);[...$("sel").children].find(c=>c.dataset.l===cur)?.remove();draw();chart()};
+const info=()=>{const x=rows().find(r=>r.k===cur);if(!x)return;$("cn").textContent=`${x.k}, ${x.n||""}`;$("cs").textContent=sel.includes(x.k)?"✓ Seçilib":"Seçilmişlərə əlavə et";
+  $("ci").innerHTML=body(x)+`<p class="sm" style="margin:12px 0 0">${ok(x.s)?`TipRanks balı: ${x.s} (${day(x.f)} tarixinə).`:"TipRanks balı məlum deyil."} ${x.fd?`Nağd pul və borc: Finnhub, ${day(x.fd)} (təxmini hesablama).`:""} 1 günlük qrafikdə boz xətt bazar bağlı olan vaxtı göstərir. Qrafik açılmırsa, internet bağlantısını yoxlayın.</p>`};
+const open=k=>{cur=k;range="1d|1";$("cdl").showModal();chart()};
+$("tabs").onclick=e=>{if(e.target.dataset.r){range=e.target.dataset.r;chart()}};
+$("cx").onclick=()=>$("cdl").close();$("cdl").onclose=()=>{$("cf").replaceChildren();cur=null};$("cdl").onclick=e=>{if(e.target===$("cdl"))$("cdl").close()};
+const pick=k=>{sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];save("sel",sel);draw()};
+$("cs").onclick=()=>pick(cur);
+// Bazarın vəziyyəti (Nyu-York vaxtı)
+const HOL="2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24".split(" "),HALF=["2026-12-24","2027-11-26"];
+const labels=()=>{const o=phase==="Bazar açıqdır",a=o?"İndiki qiymət":"Bağlanış qiyməti",b=o?"":phase.includes("sonrakı")?"Bağlanışdan sonra":"Açılışdan əvvəl";
+  for(const e of document.querySelectorAll(".l1"))e.textContent=a;for(const e of document.querySelectorAll(".l2"))e.textContent=b};
+const market=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23"}).formatToParts(new Date).map(a=>[a.type,a.value])),d=`${p.year}-${p.month}-${p.day}`,m=p.hour*60+ +p.minute,end=HALF.includes(d)?780:960,off=/Sat|Sun/.test(p.weekday)||HOL.includes(d);
+  const [t,c]=off||m<240||m>=(end===780?1020:1200)?["Bazar bağlıdır","#f0524f"]:m<570?["Bazar bağlıdır, açılışdan əvvəlki ticarət gedir","#ff9d2e"]:m<end?["Bazar açıqdır","#2fbf5b"]:["Bazar bağlanıb, bağlanışdan sonrakı ticarət gedir","#ff9d2e"];
+  $("mk").textContent=t;phase=t;labels();$("mk").style.setProperty("--c",c)};
+const draw=()=>{const a=document.activeElement,foc=a?.closest?.("main")&&["c","s","h"].find(q=>a.dataset[q]),fk=foc&&a.dataset[foc],all=rows(),r=all.filter(vis),y=r.filter(x=>!x.why.length);
+  $("sum").textContent=r.length?`Siyahıda ${r.length} səhm var, ${y.length} səhm bütün şərtlərinizə uyğundur.`:"Siyahı boşdur. Səhm əlavə edin.";
+  const q=nk($("q").value),v=(onlyFit&&!q?r.filter(x=>!x.why.length||man.includes(x.k)):q?all.filter(x=>vis(x)||!ok(x.s)):r).filter(x=>!q||nk(x.k).includes(q)||nk(x.n||"").includes(q));$("yes").innerHTML=v.map(card).join("")||(q?"<p>Siyahıda belə səhm yoxdur. «Səhm əlavə et» ilə əlavə edin.</p>":"<p>Bu şərtlərə uyğun səhm yoxdur. Yuxarıdakı şərtlərdən birini yumşaldın.</p>");drawSide(all);if(cur)info();
+  $("und").hidden=!hidden.length;$("und").textContent=`Silinənləri qaytar (${hidden.length})`;
+  $("st").textContent=key?(last?`Kartlardakı qiymətlər son dəfə ${hm(last)} yenilənib`:"Canlı deyil: hər kartda qiymətin tarixi yazılıb"):"Canlı deyil: hər kartda qiymətin tarixi yazılıb";
+  $("ks").textContent=key?"Ayarlar: Finnhub açarı qoşulub":"Ayarlar: Finnhub açarını qoş (pulsuz, bir dəfə)";
+  if(foc)[...document.querySelectorAll(`main [data-${foc}]`)].find(e=>e.dataset[foc]===fk)?.focus({preventScroll:true})};
+const calls=[];
+const get=async p=>{for(;;){const n=Date.now();while(calls.length&&n-calls[0]>=60e3)calls.shift();if(calls.length<50)break;await new Promise(r=>setTimeout(r,500))}calls.push(Date.now());
+  const r=await fetch(`https://finnhub.io/api/v1/${p}&token=${encodeURIComponent(key)}`);
+  if(!r.ok)throw Error(r.status===401||r.status===403?"Finnhub açarı qəbul etmədi. Açarı yoxlayın.":r.status===429?"Finnhub limiti doldu. Bir dəqiqədən sonra düyməni yenidən basın.":"Finnhub cavab vermədi ("+r.status+").");return r.json()};
+const alive=k=>!hidden.includes(k);
+async function refresh(only){
+  if(busy)return;if(!key){$("kd").open=true;$("key").focus();return}
+  busy=true;$("ref").disabled=true;$("err").textContent="";let good=0;const bad=[],ks=rows().filter(x=>vis(x)||sel.includes(x.k)).map(x=>x.k).filter(k=>!only||k===only);
+  try{let i=0;for(const k of ks){i++;if(!alive(k))continue;
+      $("cd").textContent=`Yenilənir: ${i} / ${ks.length}`;if(good&&good%25===0)draw();const q=await get("quote?symbol="+encodeURIComponent(k));if(!alive(k))continue;
+      if(!(q.c>0)){bad.push(k);continue}
+      live[k]={...live[k],p:q.c,dp:q.dp,at:q.t*1000};good++}
+    if(good){if(!only)last=Date.now();draw()}
+    for(const k of ks){if(!alive(k)||!ok(rows().find(x=>x.k===k)?.s)||Date.now()-(live[k]?.m||0)<12*36e5)continue;
+      $("cd").textContent="İllik aralıq: "+k;const m=(await get("stock/metric?metric=all&symbol="+encodeURIComponent(k))).metric||{};if(!alive(k))continue;
+      live[k]={...live[k],m:Date.now(),...(ok(m["52WeekLow"])&&ok(m["52WeekHigh"])?{lo:m["52WeekLow"],hi:m["52WeekHigh"]}:{})}}
+    if(bad.length)$("err").textContent="Qiymət tapılmadı: "+bad.join(", ")}
+  catch(e){$("err").textContent=e instanceof TypeError?"Finnhub-a qoşulmaq olmadı. İnterneti yoxlayın.":e.message}
+  save("last",last);save("live",live);$("cd").textContent="";busy=false;$("ref").disabled=false;draw()}
+setInterval(market,30e3);
+$("q").oninput=()=>draw();
+$("ref").onclick=()=>refresh();
+$("kf").onsubmit=e=>{e.preventDefault();key=$("key").value.trim();$("key").value="";save("key",key);$("kd").open=false;draw();if(key)refresh()};
+const ALL=[...SEED,...KNOWN,...NAMES];
+$("nl").innerHTML=ALL.map(x=>`<option value="${esc(x.n)}">${esc(x.k)}</option>`).join("");
+const find=async q=>{const t=nk(q);if(!t)return null;
+  const hit=ALL.find(x=>x.k===q)||ALL.find(x=>nk(x.n)===t||nk(x.k)===t)||(t.length>2&&(ALL.find(x=>nk(x.n).startsWith(t))||ALL.find(x=>nk(x.n).includes(t))));if(hit)return hit;
+  if(key){const r=(await get("search?q="+encodeURIComponent(q))).result||[],c=r.find(x=>/Common Stock|ADR/.test(x.type)&&!/\./.test(x.symbol));if(c){const p=await get("stock/profile2?symbol="+encodeURIComponent(c.symbol)).catch(()=>({})),e=p.exchange||"";return{k:c.symbol,n:p.name||c.description,ex:/nasdaq/i.test(e)?"NASDAQ":/new york/i.test(e)?"NYSE":""}}}
+  return/^[A-Z]{1,5}$/.test(q)?{k:q,n:""}:null};
+$("add").onclick=()=>{$("nm").value="";$("dm").textContent="";$("dlg").showModal();$("nm").focus()};
+$("df").onsubmit=async e=>{if(e.submitter?.value==="x")return;e.preventDefault();const q=$("nm").value.trim();if(!q){$("dm").textContent="Səhmin adını yazın.";return}
+  let x;try{x=await find(q)}catch{$("dm").textContent="Axtarış alınmadı. Bir az sonra yenidən yoxlayın.";return}
+  if(!x){$("dm").textContent="Bu adla səhm tapılmadı. Birjadakı qısa adını böyük hərflərlə yazın, məsələn SBUX.";return}
+  const k=x.k;hidden=hidden.filter(h=>h!==k);save("hidden",hidden);
+  if(![...SEED,...mine].some(r=>r.k===k)){mine.push({cur:"USD",ex:"",...x});save("mine",mine)}
+  if(!man.includes(k)){man.push(k);save("man",man)}
+  $("q").value="";
+  $("dlg").close();draw();[...document.querySelectorAll(".card")].find(c=>c.dataset.k===k)?.scrollIntoView({block:"center"});if(key)refresh(k)};
+// Bal və maliyyə: bir düymə
+let src=load("src","");const web=location.protocol.startsWith("http");$("uf").hidden=web;$("ul").value=src;
+$("uf").onsubmit=e=>{e.preventDefault();src=$("ul").value.trim().replace(/index\.html$/,"");if(src&&!src.endsWith("/"))src+="/";save("src",src);$("kd").open=false;renew()};
+const lastF=()=>rows().filter(vis).map(x=>x.f||"").sort().pop();
+const apply=j=>{let n=0;
+    for(const [k,v] of Object.entries(j.stocks||{})){if(!/^[A-Z.\-]{1,10}$/.test(k)||!v||!/^\d{4}-\d\d-\d\d$/.test(v.f)||(v.s!=null&&!(v.s>=1&&v.s<=10)))continue;const o=base().find(x=>x.k===k);if(o&&o.f&&(o.f>v.f||(o.f===v.f&&["s","t","tl","th","cash","debt"].every(q=>v[q]==null||v[q]===o[q]))))continue;
+      const c={};for(const q of["s","t","tl","th","cash","debt","cap","p","lo","hi"])if(ok(v[q]))c[q]=v[q];for(const q of["n","d","f","cur","ex"])if(typeof v[q]==="string")c[q]=v[q];fresh[k]=c;n++}
+    save("fresh",fresh);return n};
+// GitHub-da hər gün avtomatik yenilənən fayl (Pages yenidən qurulmasa belə təzədir)
+const RAW="https://raw.githubusercontent.com/ildirimmalikzade933/tipranks-scores/main/scores.json";
+const fetchJ=async u=>{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;return r.json()};
+async function scores(quiet){const us=[RAW,...(web?["scores.json"]:src?[src+"scores.json"]:[])];
+  let j=null;for(const u of us){try{j=await fetchJ(u);if(j&&j.stocks)break}catch{}}
+  if(!j||!j.stocks)return"Ballar yenilənmədi: scores.json faylı açılmadı.";
+  const n=apply(j);if(!n&&!quiet)setTimeout(ask,50);return n?`${n} səhmin balı yeniləndi.`:`Ballar: təzəsi hələ yoxdur, son oxunma ${day(lastF())}.`}
+// Finnhub göstəricilərindən hesablanır; köhnə rəqəmdən 2 dəfədən çox fərqlənirsə, qəbul edilmir
+const near=(a,b,c)=>!ok(b)||Math.abs(a-b)<=(c||0)*.02||(a<=b*2&&a>=b/2);
+async function finance(){if(!key)return"Bazar dəyəri, nağd pul və borc yenilənmədi: Finnhub açarı qoşulmayıb.";let n=0,m=0,i=0;const ks=rows().filter(x=>vis(x)||sel.includes(x.k));
+  for(const x of ks){i++;$("cd").textContent=`Maliyyə: ${i} / ${ks.length}`;const t=(await get("stock/metric?metric=all&symbol="+encodeURIComponent(x.k))).metric||{},cap=t.marketCapitalization/1000,g={d:iso()};
+    if(!(cap>0)||!near(cap,x.cap)){m++;continue}g.cap=cap;
+    const sh=cap/x.p,cash=t.cashPerSharePerShareQuarterly*sh,bv=t.bookValuePerShareQuarterly,debt=t["totalDebt/totalEquityQuarterly"]*bv*sh;
+    if(x.cur==="USD"&&x.p>0&&bv>0&&ok(cash)&&ok(debt)&&cash>=0&&debt>=0&&near(cash,x.cash,cap)&&near(debt,x.debt,cap)){g.cash=cash;g.debt=debt;n++}else m++;
+    fin[x.k]=g}
+  save("fin",fin);return`Maliyyə: ${n} səhmdə bazar dəyəri, nağd pul və borc yeniləndi${m?`, ${m} səhmdə Finnhub rəqəmi olmadığı və ya çox fərqləndiyi üçün köhnə nağd pul və borc saxlanıldı`:""}.`}
+async function renew(){if(busy)return;busy=true;$("rs").disabled=$("ref").disabled=true;$("err").textContent="";$("ms").textContent="Yenilənir…";
+  const a=await Promise.all([scores(),finance().catch(e=>{save("fin",fin);return"Maliyyə yenilənmədi: "+(e instanceof TypeError?"Finnhub-a qoşulmaq olmadı.":e.message)})]);
+  busy=false;$("rs").disabled=$("ref").disabled=false;$("cd").textContent="";onlyFit=$("of").checked=true;save("fit",true);draw();const fit=rows().filter(x=>vis(x)&&!x.why.length).length;$("ms").textContent=`Siyahıda indi şərtlərinizə uyğun ${fit} səhm və özünüz əlavə etdikləriniz görünür. `+a.join(" ");if(!key)$("kd").open=true}
+$("rs").onclick=()=>{renew();if(!web&&!src)ask()};
+// Təzə bal: Claude-a hazır tapşırıq və gələn faylın oxunması
+const LIM=18,week=()=>iso(new Date(Date.now()-7*864e5));
+const ask=()=>{const all=rows(),old=all.filter(x=>vis(x)&&ok(x.s)).sort((a,b)=>(a.f||"").localeCompare(b.f||"")),un=all.filter(x=>!ok(x.s)).sort((a,b)=>man.includes(b.k)-man.includes(a.k)||(b.cap||0)-(a.cap||0));
+  const k=[...new Set([...un.filter(x=>man.includes(x.k)),...old.filter(x=>(x.f||"")<week()),...un,...old].map(x=>x.k))].slice(0,LIM);
+  const t=`Aşağıdakı ${k.length} TipRanks səhifəsinin hər birini aç və oxu:\n${k.map(x=>"https://www.tipranks.com/stocks/"+x.toLowerCase()).join("\n")}\n\nNəticəni mənə yüklənə bilən scores.json faylı kimi göndər. Format:\n{"stocks":{"AAPL":{"s":5,"t":344.29,"tl":250,"th":425,"cash":56.72,"debt":80.11,"cap":4830,"p":327.68,"lo":243.42,"hi":360.83,"d":"2026-12-15","f":"2026-12-17"}}}\ns = Smart Score, t/tl/th = orta/ən aşağı/ən yuxarı 12 aylıq hədəf, cash/debt/cap = milyardla, p = son qiymət, lo/hi = 52 həftəlik min/maks, d = qiymətin tarixi, f = səhifənin oxunma tarixi. Səhifədə olmayan rəqəmi yazma və təxmin etmə.`;
+  $("pt").value=t;$("go").href="https://claude.ai/new?q="+encodeURIComponent(t);$("pl").textContent=k.join(", ");$("fm").textContent="";$("sf").value="";$("sdl").showModal()};
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("pt").value)}catch{$("pt").hidden=false;$("pt").select();document.execCommand("copy")}$("cp").textContent="Kopyalandı"};
+$("sf").onchange=async()=>{const f=$("sf").files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.stocks)throw 0;const n=apply(j);draw();$("fm").textContent=n?"":"Bu faylda təzə bal yoxdur.";if(n){$("sdl").close();const y=rows().filter(x=>vis(x)&&!x.why.length).length;$("ms").textContent=`${n} səhmin balı yeniləndi. Şərtlərinizə uyğun ${y} səhm var.`}}
+  catch{$("fm").textContent="Fayl oxunmadı. Claude-un göndərdiyi scores.json faylını seçin."}};
+$("sx").onclick=()=>$("sdl").close();
+$("und").onclick=()=>{man=[...new Set([...man,...mine.filter(m=>hidden.includes(m.k)).map(m=>m.k)])];save("man",man);hidden=[];save("hidden",hidden);draw()};
+document.querySelector("main").onclick=e=>{const b=e.target.closest("button"),d=b?.dataset||{};
+  if(d.c)return open(d.c);if(d.s)return pick(d.s);
+  if(d.h){const k=d.h;hidden.push(k);sel=sel.filter(x=>x!==k);delete live[k];save("hidden",hidden);save("sel",sel);save("live",live);return draw()}
+  const c=e.target.closest(".card");if(c&&!b&&!String(getSelection()))open(c.dataset.k)};
+try{localStorage.removeItem("radar.hist")}catch{}
+market();draw();
+// Açılışda GitHub-dakı təzə balları özü götürür
+scores(true).then(m=>{if(/yeniləndi\./.test(m))$("sel").replaceChildren();draw();$("ms").textContent=m}).catch(()=>{});
+}</script></body></html>
