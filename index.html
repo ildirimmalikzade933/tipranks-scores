@@ -87,7 +87,7 @@ footer{margin-top:30px;padding:18px 0 40px;border-top:2px solid var(--line)}
 <label>Gözlənilən artım (12 ay)<select id="fu"><option value="-999">Fərqi yoxdur</option><option value="10">Ən azı 10%</option><option value="15">Ən azı 15%</option><option value="25">Ən azı 25%</option><option value="50">Ən azı 50%</option></select></label>
 </div>
 <div class="lay"><div>
-<h2>Səhmlər, TipRanks balına görə</h2><input id="q" type="search" placeholder="Siyahıda axtar: ad və ya qısa ad" aria-label="Siyahıda axtar" style="width:100%;margin-bottom:8px">
+<h2>Səhmlər: əvvəl şərtlərinizə uyğun olanlar, sonra TipRanks balına görə</h2><input id="q" type="search" placeholder="Siyahıda axtar: ad və ya qısa ad" aria-label="Siyahıda axtar" style="width:100%;margin-bottom:8px">
 <label class="ck"><input type="checkbox" id="of">Yalnız şərtlərimə uyğun olanları göstər</label><div id="yes"></div></div>
 <aside aria-label="Seçilmişlər"><h2>Seçilmişlər</h2><p id="as"></p><div id="sel"></div></aside></div>
 <footer class="sm"><p>TipRanks balı, analitik hədəfləri, nağd pul və borc TipRanks-dan götürülüb. «Balı və maliyyəni yenilə» köhnə balı olan səhmləri GitHub-a göndərir; bir dəfə yenilənən səhm sonra hər gün təxminən 09:41-də (Bakı) özü yenilənir və səhifə açılanda yüklənir. Hər səhər S&P 500 şirkətlərinin bir hissəsi yoxlanır və balı 8 və yuxarı olanlar siyahıya özü əlavə olunur (bütün siyahı təxminən 4 gündə bir yoxlanır); balı sonra 8-dən aşağı düşəndə özü çıxarılır. Balın tarixi qrafik pəncərəsində yazılır. Borca icarə öhdəlikləri də daxil ola bilər.</p>
@@ -389,7 +389,7 @@ const rows=()=>[...base(),...mine.filter(m=>!fresh[m.k]).filter(m=>!SEED.some(r=
   if(F.fd==="net"){if(!ok(x.cash)||!ok(x.debt))w.push("borc məlumatı yoxdur");else if(x.cash<=x.debt)w.push("borcu nağd pulundan çoxdur")}
   if(F.fd==="cap"){if(!ok(x.cash)||!ok(x.cap))w.push("nağd pul məlumatı yoxdur");else if(x.cap<=x.cash*(FX[x.cur]||1))w.push("bazar dəyəri nağd pulundan azdır")}
   if(F.fu!=="-999"){if(!ok(x.up))w.push("hədəf qiyməti yoxdur");else if(Math.round(x.up)<+F.fu)w.push(x.up<0?"analitiklər qiymətin düşəcəyini gözləyir":`gözlənilən artım ${F.fu}%-dən azdır`)}
-  return x}).sort((a,b)=>(b.s??0)-(a.s??0)||!!a.why.length-!!b.why.length||(b.up??-999)-(a.up??-999));
+  return x}).sort((a,b)=>!!a.why.length-!!b.why.length||(b.s??0)-(a.s??0)||(b.up??-999)-(a.up??-999));
 const cls=x=>"s"+(ok(x.s)?Math.max(6,Math.floor(x.s)):0);
 const nk=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
 const tile=(l,v,e="",c="")=>`<div class="t ${c}"><span>${l}</span><b>${v}</b>${e}</div>`;
