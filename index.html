@@ -90,7 +90,7 @@ footer{margin-top:30px;padding:18px 0 40px;border-top:2px solid var(--line)}
 <h2>Səhmlər, TipRanks balına görə</h2><input id="q" type="search" placeholder="Siyahıda axtar: ad və ya qısa ad" aria-label="Siyahıda axtar" style="width:100%;margin-bottom:8px">
 <label class="ck"><input type="checkbox" id="of">Yalnız şərtlərimə uyğun olanları göstər</label><div id="yes"></div></div>
 <aside aria-label="Seçilmişlər"><h2>Seçilmişlər</h2><p id="as"></p><div id="sel"></div></aside></div>
-<footer class="sm"><p>TipRanks balı, analitik hədəfləri, nağd pul və borc TipRanks-dan götürülüb. «Balı və maliyyəni yenilə» köhnə balı olan səhmləri GitHub-a göndərir; bir dəfə yenilənən səhm sonra hər gün təxminən 09:41-də (Bakı) özü yenilənir və səhifə açılanda yüklənir. Balın tarixi qrafik pəncərəsində yazılır. Borca icarə öhdəlikləri də daxil ola bilər.</p>
+<footer class="sm"><p>TipRanks balı, analitik hədəfləri, nağd pul və borc TipRanks-dan götürülüb. «Balı və maliyyəni yenilə» köhnə balı olan səhmləri GitHub-a göndərir; bir dəfə yenilənən səhm sonra hər gün təxminən 09:41-də (Bakı) özü yenilənir və səhifə açılanda yüklənir. Hər səhər S&P 500 şirkətlərinin bir hissəsi yoxlanır və balı 8 və yuxarı olanlar siyahıya özü əlavə olunur (bütün siyahı təxminən 4 gündə bir yoxlanır); balı sonra 8-dən aşağı düşəndə özü çıxarılır. Balın tarixi qrafik pəncərəsində yazılır. Borca icarə öhdəlikləri də daxil ola bilər.</p>
 <p>Seçilmişlər və qrafiklər TradingView-dandır, 15 dəqiqəyə qədər gecikə bilər. Analitik hədəfi zəmanət deyil. Bu alət maliyyə məsləhəti vermir.</p></footer>
 </main>
 <dialog id="cdl" aria-labelledby="cn"><div class="bar"><h2 id="cn" style="margin:0 auto 0 0"></h2><button id="cs"></button><button id="cx">Bağla</button></div>
@@ -511,6 +511,9 @@ const poll=(ks,start)=>{clearTimeout(pollT);pollT=setTimeout(async()=>{let j=nul
 async function scores(quiet){const us=[RAW,...(web?["scores.json"]:src?[src+"scores.json"]:[])];
   let j=null;for(const u of us){try{j=await fetchJ(u);if(j&&j.stocks)break}catch{}}
   if(!j||!j.stocks)return"Ballar yenilənmədi: scores.json faylı açılmadı.";
+  // GitHub faylından çıxarılan (balı düşən, avtomatik tapılmış) səhmləri bu brauzerin yaddaşından da sil
+  let gone=0;for(const k of Object.keys(fresh))if(!(k in j.stocks)&&!SEED.some(r=>r.k===k)&&!mine.some(m=>m.k===k)){delete fresh[k];gone++}
+  if(gone)save("fresh",fresh);
   const n=apply(j),msg=n?`${n} səhmin balı yeniləndi.`:`Ballar: təzəsi hələ yoxdur, son oxunma ${day(lastF())}.`;
   if(quiet)return msg;
   if(!gh){if(!n)setTimeout(ask,50);return msg+" Bütün siyahının balını avtomatik yeniləmək üçün Ayarlarda GitHub tokenini qoşun."}

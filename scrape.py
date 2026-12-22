@@ -19,6 +19,10 @@ from zoneinfo import ZoneInfo
 TICKERS = ["LTRX", "ONON", "ABNB", "MEDP", "MNST", "EW", "SBUX", "GLXY", "FTNT",
            "PINS", "FSLR", "TTD", "ANT", "BRK.B", "XOM", "JNJ", "ABBV", "CSCO"]
 OUT = Path(__file__).with_name("scores.json")
+# Axtarış: S&P 500 şirkətləri hissə-hissə yoxlanır, balı SCAN_MIN və yuxarı olanlar fayla əlavə olunur
+SP500 = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
+SCAN_MIN = 8
+SCAN_PER_DAY = int(os.environ.get("SCAN_N", "150"))
 TZ = ZoneInfo("Asia/Baku")
 MONTHS = {m: i for i, m in enumerate(
     "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
@@ -97,6 +101,23 @@ def parse(text, today):
     return {k: r[k] for k in order if k in r}, problems
 
 
+def universe():
+    """S&P 500 siyahısı: {ticker: {"n": ad, "ex": birja}}."""
+    import csv
+    import io
+    with urlopen(Request(SP500, headers={"User-Agent": "tipranks-scores"}), timeout=30) as r:
+        rows = list(csv.DictReader(io.StringIO(r.read().decode("utf-8"))))
+    out = {}
+    for x in rows:
+        k = (x.get("Symbol") or "").strip().upper()
+        if re.fullmatch(r"[A-Z][A-Z.\-]{0,9}", k):
+            ex = (x.get("Exchange") or "").strip().upper()
+            out[k] = {"n": (x.get("Security") or "").strip(), "ex": ex if ex in ("NYSE", "NASDAQ") else ""}
+    if len(out) < 400:
+        raise RuntimeError(f"S&P 500 siyahısı natamamdır ({len(out)} səhm)")
+    return out
+
+
 def push_to_github(text, today):
     """Faylı GitHub API ilə repoya yazır (git lazım deyil). Yalnız Actions içində işləyir."""
     tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
@@ -128,9 +149,24 @@ def main():
     # Radardan gələn siyahı (düymə ilə) və ya gündəlik: əsas siyahı + faylda olan bütün səhmlər
     req = [t.strip().upper() for t in os.environ.get("TICKERS_IN", "").split(",")]
     req = [t for t in dict.fromkeys(req) if re.fullmatch(r"[A-Z][A-Z.\-]{0,9}", t)]
-    tickers = req[:60] if req else list(dict.fromkeys(TICKERS + list(old)))
-    print(f"Oxunacaq {len(tickers)} səhm: {', '.join(tickers)}", flush=True)
-    stocks, failed = dict(old), []
+    mode = "manual" if req else os.environ.get("MODE", "daily")
+    meta = {}
+    if req:
+        tickers = req[:60]
+    elif mode == "scan":
+        meta = universe()
+        allk = sorted(meta)
+        parts = max(1, -(-len(allk) // SCAN_PER_DAY))
+        i = today.toordinal() % parts
+        tickers = [k for k in allk[i * SCAN_PER_DAY:(i + 1) * SCAN_PER_DAY] if k not in old]
+        print(f"Axtarış: S&P 500-ün {i + 1}/{parts} hissəsi", flush=True)
+    else:
+        tickers = list(dict.fromkeys(TICKERS + list(old)))
+    print(f"Rejim: {mode}. Oxunacaq {len(tickers)} səhm: {', '.join(tickers)}", flush=True)
+    if not tickers:
+        print("Oxunacaq səhm yoxdur.")
+        return
+    stocks, failed, found, dropped = dict(old), [], [], []
     channel = os.environ.get("PW_CHANNEL", "chrome") or None   # "chrome" = kompüterdəki Google Chrome
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=channel, headless=os.environ.get("PW_HEADLESS", "1") != "0",
@@ -138,7 +174,7 @@ def main():
         for n, tk in enumerate(tickers):
             # Hər səhm üçün təmiz sessiya (cookie yoxdur) və səhifələr arasında fasilə
             if n:
-                time.sleep(random.uniform(8, 15))
+                time.sleep(random.uniform(6, 10))
             ctx = browser.new_context(viewport={"width": 1536, "height": 900}, locale="en-US")
             page = ctx.new_page()
             # İlk 3 səhm tam alınmayıbsa, sayt bloklayır: vaxt itirmə
@@ -163,7 +199,19 @@ def main():
                 page.wait_for_timeout(4000)
             ctx.close()
             if rec is not None and not probs:
-                stocks[tk] = rec
+                prev = old.get(tk, {})
+                if mode == "scan":
+                    if rec.get("s", 0) >= SCAN_MIN:
+                        rec = {**rec, "n": meta[tk]["n"], "ex": meta[tk]["ex"], "src": "scan"}
+                        stocks[tk] = rec
+                        found.append(tk)
+                elif prev.get("src") == "scan" and rec.get("s", 0) < SCAN_MIN:
+                    stocks.pop(tk, None)       # avtomatik tapılmışdı, balı düşüb: çıxarılır
+                    dropped.append(tk)
+                else:
+                    if prev.get("src") == "scan":
+                        rec = {**rec, "n": prev.get("n", ""), "ex": prev.get("ex", ""), "src": "scan"}
+                    stocks[tk] = rec
                 print(f"OK   {tk}: {rec}", flush=True)
             else:
                 failed.append(tk)
@@ -178,6 +226,10 @@ def main():
     OUT.write_text(text, encoding="utf-8", newline="\n")
     if failed:
         print("::warning::Oxunmayan səhmlər: " + ", ".join(failed))
+    if mode == "scan":
+        print(f"Tapılan yeni səhmlər (bal {SCAN_MIN}+): {', '.join(found) or 'yoxdur'}")
+    if dropped:
+        print(f"Balı {SCAN_MIN}-dən aşağı düşdüyü üçün çıxarılanlar: {', '.join(dropped)}")
     push_to_github(text, today)
 
 
