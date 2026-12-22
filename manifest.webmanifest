@@ -1,0 +1,16 @@
+{
+  "name": "Səhm radarı",
+  "short_name": "Radar",
+  "description": "TipRanks balları hər gün özü yenilənən səhm radarı",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efeaff",
+  "theme_color": "#2a1370",
+  "lang": "az",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
