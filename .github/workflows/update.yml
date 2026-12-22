@@ -2,13 +2,18 @@ name: TipRanks scores gündəlik
 
 on:
   schedule:
-    - cron: "41 5 * * *"   # hər gün 05:41 UTC = 09:41 Bakı
+    - cron: "41 5 * * *"   # gündəlik yeniləmə: 05:41 UTC = 09:41 Bakı
+    - cron: "41 3 * * *"   # yeni səhm axtarışı (S&P 500): 03:41 UTC = 07:41 Bakı
   workflow_dispatch:        # Actions səhifəsindən və ya radardakı düymədən
     inputs:
       tickers:
         description: "Vergüllə ayrılmış səhmlər (boş = gündəlik siyahı)"
         required: false
         default: ""
+      mode:
+        description: "daily = siyahını yenilə, scan = S&P 500-də yeni səhm axtar"
+        required: false
+        default: "daily"
 
 permissions:
   contents: write
@@ -18,7 +23,7 @@ concurrency: scores
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,3 +41,4 @@ jobs:
           PW_HEADLESS: "0"       # pəncərəli rejim, virtual ekranda
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TICKERS_IN: ${{ inputs.tickers }}
+          MODE: ${{ github.event.schedule == '41 3 * * *' && 'scan' || inputs.mode || 'daily' }}
