@@ -123,10 +123,26 @@ function formatJson(stocks) {
 }
 
 // ---------- əsas axın ----------
-async function readPage(page, url, waitMs) {
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.waitForTimeout(waitMs);
-  return page.evaluate(extract);
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Hər səhifə üçün təmiz kontekst (cookie/localStorage yoxdur) — saytın limitinə düşməmək üçün
+async function readPage(browser, url, waitMs) {
+  const context = await browser.newContext({
+    userAgent: UA, locale: 'en-US', timezoneId: 'America/New_York', viewport: { width: 1366, height: 900 },
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    // Məzmun gələnə qədər gözlə (maks. 25 s), sonra əlavə gözləmə
+    await page.waitForFunction(() => /Stock Smart Score/.test(document.body.innerText), null, { timeout: 25000 }).catch(() => {});
+    await page.waitForTimeout(waitMs);
+    const raw = await page.evaluate(extract);
+    const debug = await page.evaluate(() => `title="${document.title}" | ` + document.body.innerText.replace(/\s+/g, ' ').slice(0, 400));
+    return { raw, debug };
+  } finally {
+    await context.close();
+  }
 }
 
 async function main() {
@@ -135,28 +151,25 @@ async function main() {
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).stocks || {} : {};
 
   const browser = await chromium.launch({ headless: true, args: ['--disable-blink-features=AutomationControlled'] });
-  const context = await browser.newContext({
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    locale: 'en-US', timezoneId: 'America/New_York', viewport: { width: 1366, height: 900 },
-  });
-  const page = await context.newPage();
 
   const fresh = {}, failed = [], warnings = [];
   for (const t of TICKERS) {
     const T = t.toUpperCase();
     const url = `https://www.tipranks.com/stocks/${t}`;
     try {
-      let raw = await readPage(page, url, 5000);
+      await sleep(6000 + Math.random() * 6000); // səhifələr arasında 6–12 s fasilə
+      let { raw, debug } = await readPage(browser, url, 3000);
       let res = parse(raw, today);
       if (res.missingLabels > 0 || validate(res).length) {
         // bir dəfə yenidən yüklə, 8 saniyə gözlə
-        raw = await readPage(page, url, 8000);
+        await sleep(10000);
+        ({ raw, debug } = await readPage(browser, url, 8000));
         res = parse(raw, today);
       }
       const problems = validate(res);
       if (res.data.p == null && res.data.s == null) {
         failed.push(T);
-        console.log(`✗ ${T}: səhifə oxunmadı\n${raw}`);
+        console.log(`✗ ${T}: səhifə oxunmadı\n  ${debug}`);
         continue;
       }
       if (problems.length) warnings.push(`${T}: ${problems.join('; ')}`);
@@ -205,3 +218,4 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((e) => { console.error(e); process.exit(1); });
 }
+
